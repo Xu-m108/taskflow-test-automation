@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TaskFlow 待办事项管理系统" />
+  <title>TaskFlow · 待办事项管理系统</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f46e5'/%3E%3Cpath d='M8 16.5l5.2 5.2L24 10' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar" aria-label="侧边导航">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">TaskFlow</span>
+          <span class="brand-sub">轻盈的任务管理</span>
+        </span>
+        <button type="button" class="icon-btn sidebar-close" id="sidebarClose" aria-label="关闭侧边栏">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <nav class="side-nav" aria-label="任务视图">
+        <button type="button" class="nav-item active" id="allTasksBtn" aria-current="true">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/></svg>
+          </span>
+          <span class="nav-label">所有任务</span>
+          <span class="nav-count" id="navAllCount">0</span>
+        </button>
+      </nav>
+
+      <div class="side-section-head">
+        <span>我的项目</span>
+        <button type="button" class="icon-btn tiny" id="addProjectBtn" aria-label="新建项目" title="新建项目">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <ul class="project-list" id="projectList" aria-label="项目列表"></ul>
+
+      <div class="sidebar-footer">
+        <div class="progress-card">
+          <div class="progress-head">
+            <span id="progressLabel">完成进度</span>
+            <strong id="progressText">0%</strong>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="任务完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p id="progressHint">添加任务，开始规划吧</p>
+        </div>
+      </div>
+    </aside>
+
+    <button type="button" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="关闭侧边栏" tabindex="-1"></button>
+
+    <!-- 主区域 -->
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="打开侧边栏">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="searchInput" type="search" placeholder="搜索任务标题或备注…" aria-label="搜索任务" autocomplete="off" />
+        </div>
+
+        <button type="button" class="btn btn-primary" id="newTaskBtn" aria-label="新建任务">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <span>新建任务</span>
+        </button>
+      </header>
+
+      <div class="content">
+        <section class="page-head" aria-labelledby="pageTitle">
+          <p class="eyebrow" id="pageEyebrow">任务总览</p>
+          <h1 id="pageTitle">所有任务</h1>
+          <p class="page-sub" id="pageSubtitle">加载中…</p>
+        </section>
+
+        <section class="stats-grid" aria-label="任务统计">
+          <article class="stat-card" data-kind="total">
+            <span class="stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <div class="stat-info">
+              <p class="stat-label">全部任务</p>
+              <p class="stat-value" id="statTotal">0</p>
+              <p class="stat-sub" id="statTotalSub">当前视图</p>
+            </div>
+          </article>
+
+          <article class="stat-card" data-kind="active">
+            <span class="stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="stat-info">
+              <p class="stat-label">进行中</p>
+              <p class="stat-value" id="statActive">0</p>
+              <p class="stat-sub" id="statActiveSub">暂无今日到期</p>
+            </div>
+          </article>
+
+          <article class="stat-card" data-kind="completed">
+            <span class="stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M8.2 12.3l2.7 2.7 5-5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="stat-info">
+              <p class="stat-label">已完成</p>
+              <p class="stat-value" id="statCompleted">0</p>
+              <p class="stat-sub" id="statCompletedSub">完成率 0%</p>
+            </div>
+          </article>
+
+          <article class="stat-card" data-kind="overdue">
+            <span class="stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5l8.5 15h-17l8.5-15z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1" fill="currentColor"/></svg>
+            </span>
+            <div class="stat-info">
+              <p class="stat-label">已逾期</p>
+              <p class="stat-value" id="statOverdue">0</p>
+              <p class="stat-sub" id="statOverdueSub">没有逾期任务</p>
+            </div>
+          </article>
+        </section>
+
+        <div class="error-banner hidden" id="errorBanner" role="alert">
+          <div class="error-banner-text">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.3" r="1.1" fill="currentColor"/></svg>
+            <span id="errorBannerText">加载失败，请稍后重试。</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="retryBtn">重试</button>
+        </div>
+
+        <section class="panel task-panel" aria-label="任务列表">
+          <div class="toolbar">
+            <div class="tabs" role="tablist" aria-label="按状态筛选">
+              <button type="button" role="tab" data-status="all" class="active" aria-selected="true">全部</button>
+              <button type="button" role="tab" data-status="active" aria-selected="false">进行中</button>
+              <button type="button" role="tab" data-status="completed" aria-selected="false">已完成</button>
+            </div>
+            <div class="toolbar-right">
+              <div class="select-wrap">
+                <select id="priorityFilter" aria-label="按优先级筛选">
+                  <option value="all">全部优先级</option>
+                  <option value="high">高优先级</option>
+                  <option value="medium">中优先级</option>
+                  <option value="low">低优先级</option>
+                </select>
+              </div>
+              <div class="select-wrap">
+                <select id="sortSelect" aria-label="排序方式">
+                  <option value="created_desc">最新创建</option>
+                  <option value="due_asc">截止日期最近</option>
+                  <option value="priority_desc">优先级最高</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="list-meta">
+            <span id="resultCount">共 0 个任务</span>
+            <button type="button" class="link-btn" id="clearCompletedBtn" disabled>清除已完成</button>
+          </div>
+
+          <div class="loading-state" id="loadingState">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>正在加载任务…</span>
+          </div>
+
+          <ul class="task-list hidden" id="taskList" aria-live="polite"></ul>
+
+          <div class="empty-state hidden" id="emptyState">
+            <span class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M6 4.5h9l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V6a1.5 1.5 0 0 1 1-1.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.5 4.5v4.2h4.2M8.5 12.5h7M8.5 16h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3 id="emptyTitle">还没有任务</h3>
+            <p id="emptyText">创建一个任务，开始高效的一天吧。</p>
+            <button type="button" class="btn btn-primary hidden" id="emptyAction" data-action="none">新建任务</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 新建 / 编辑任务 -->
+  <dialog id="taskDialog" class="modal" aria-labelledby="taskDialogTitle">
+    <form id="taskForm" class="modal-form" novalidate>
+      <header class="modal-head">
+        <div>
+          <p class="modal-eyebrow" id="taskDialogEyebrow">快速记录</p>
+          <h2 id="taskDialogTitle">新建任务</h2>
+        </div>
+        <button type="button" class="icon-btn" id="taskDialogClose" aria-label="关闭对话框">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <div class="form-error hidden" id="taskFormError" role="alert"></div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="taskTitle">任务标题 <span class="required">*</span></label>
+          <span class="counter" id="titleCounter">0/100</span>
+        </div>
+        <input id="taskTitle" name="title" type="text" maxlength="100" placeholder="例如：整理本周项目周报" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="taskNotes">备注</label>
+        <textarea id="taskNotes" name="notes" maxlength="1000" rows="3" placeholder="补充任务细节（可选）"></textarea>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="taskProject">所属项目 <span class="required">*</span></label>
+          <div class="select-wrap">
+            <select id="taskProject"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="taskPriority">优先级</label>
+          <div class="select-wrap">
+            <select id="taskPriority">
+              <option value="low">低优先级</option>
+              <option value="medium" selected>中优先级</option>
+              <option value="high">高优先级</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="taskDueDate">截止日期</label>
+          <input id="taskDueDate" type="date" />
+        </div>
+      </div>
+
+      <footer class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="taskCancelBtn">取消</button>
+        <button type="submit" class="btn btn-primary" id="taskSubmitBtn">创建任务</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- 新建 / 编辑项目 -->
+  <dialog id="projectDialog" class="modal modal-narrow" aria-labelledby="projectDialogTitle">
+    <form id="projectForm" class="modal-form" novalidate>
+      <header class="modal-head">
+        <div>
+          <p class="modal-eyebrow">项目设置</p>
+          <h2 id="projectDialogTitle">新建项目</h2>
+        </div>
+        <button type="button" class="icon-btn" id="projectDialogClose" aria-label="关闭项目对话框">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <div class="form-error hidden" id="projectFormError" role="alert"></div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="projectName">项目名称 <span class="required">*</span></label>
+          <span class="counter" id="projectNameCounter">0/30</span>
+        </div>
+        <input id="projectName" name="name" type="text" maxlength="30" placeholder="例如：市场推广" autocomplete="off" />
+      </div>
+
+      <fieldset class="field color-field">
+        <legend>项目颜色</legend>
+        <div class="color-swatches" id="colorSwatches"></div>
+      </fieldset>
+
+      <footer class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="projectCancelBtn">取消</button>
+        <button type="submit" class="btn btn-primary" id="projectSubmitBtn">创建项目</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- 确认对话框 -->
+  <dialog id="confirmDialog" class="modal modal-narrow confirm-modal" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <form id="confirmForm" class="modal-form" novalidate>
+      <div class="confirm-body">
+        <span class="confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 7.5v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>
+        </span>
+        <div>
+          <h2 id="confirmTitle">删除任务</h2>
+          <p id="confirmMessage"></p>
+        </div>
+      </div>
+      <footer class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirmCancel">取消</button>
+        <button type="submit" class="btn btn-danger" id="confirmOk">删除</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

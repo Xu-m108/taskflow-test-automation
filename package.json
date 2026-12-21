@@ -1,0 +1,25 @@
+{
+  "name": "todo-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TaskFlow - 一个带 REST API、SQLite 持久化和 Playwright E2E 测试的待办事项管理系统",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
+    "test": "npm run test:api && npm run test:e2e",
+    "test:api": "node --disable-warning=ExperimentalWarning --test tests/api/api.test.js",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

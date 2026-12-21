@@ -1,0 +1,29 @@
+{
+  "baseUrl": "http://127.0.0.1:3000",
+  "channel": "chrome",
+  "locale": "zh-CN",
+  "maxElements": 150,
+  "timeout": 15000,
+  "screenshots": true,
+  "viewports": [
+    { "name": "desktop", "width": 1440, "height": 900 },
+    { "name": "mobile", "width": 390, "height": 844 }
+  ],
+  "pages": [
+    {
+      "name": "home",
+      "path": "/",
+      "waitFor": { "role": "heading", "level": 1 },
+      "notes": "首页默认状态"
+    },
+    {
+      "name": "new-task-dialog",
+      "path": "/",
+      "actions": [
+        { "click": { "role": "button", "name": "新建任务", "exact": true } },
+        { "waitFor": { "role": "dialog", "name": "新建任务" } }
+      ],
+      "notes": "打开新建任务弹窗后的页面结构（只打开，不提交）"
+    }
+  ]
+}

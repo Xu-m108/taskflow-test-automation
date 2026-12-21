@@ -8,7 +8,7 @@ import {
   taskRow,
   expectTaskTitles,
   dateOffset,
-} from './helpers.js';
+} from '../../support/helpers.js';
 
 test.describe('筛选、搜索与排序', () => {
   test.beforeEach(async ({ request, page }) => {

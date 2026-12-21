@@ -7,7 +7,7 @@ import {
   getProjectId,
   taskRow,
   projectItem,
-} from './helpers.js';
+} from '../../support/helpers.js';
 
 test.describe('项目管理与项目视图', () => {
   test.beforeEach(async ({ request, page }) => {

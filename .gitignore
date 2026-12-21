@@ -4,3 +4,7 @@ test-results/
 playwright-report/
 blob-report/
 .DS_Store
+__pycache__/
+.env
+.env.*
+page-scans/

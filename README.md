@@ -1,240 +1,141 @@
-# TaskFlow · 待办事项管理系统
+# TaskFlow QA Automation
 
-一个可直接运行的全栈待办事项管理系统：**REST API + SQLite 持久化 + 响应式 Web 界面 + Playwright E2E 测试**。
+> 面向真实全栈应用的测试自动化项目：**48 条自动化用例**（30 E2E + 18 API）、分层测试、用例资产化与可复用工具链。
 
-系统位于独立目录 `todo-system/`，不会影响工作区里原有的本地待办清单 `index.html` 与 `待办清单.app`。
+被测应用是一个可运行的待办事项系统（TaskFlow），本仓库的重点不是业务功能本身，而是围绕它建立的**测试设计、自动化执行、稳定性保障与知识沉淀**体系。
 
-![桌面端界面](docs/screenshots/desktop.png)
+## 项目定位
 
-## 功能一览
+- 不是「写完应用顺便补几条测试」，而是把测试当作一个可交付的工程系统：
+  - 测试点 → 用例 JSON → 可执行测试 → 运行器 → 报告 / 归档，全链路可追溯。
+  - 按需求标题分目录，API 与 E2E 严格分离，新增需求不污染基线。
+- 覆盖两轮产品迭代：
+  - v1 基础功能：任务 CRUD、项目、筛选、搜索、排序、统计、移动端与可访问性。
+  - v2 新功能：日期视图、重复任务、子任务、提醒、自然语言快速录入、自定义视图、批量撤销、日历、模板、备份。
+- 被测应用为自研示例，测试代码按黑盒方式通过 HTTP / 浏览器驱动，不依赖组件内部实现。
 
-- **任务管理**：新建、编辑、删除、标记完成 / 取消完成；支持标题（≤100 字）、备注（≤1000 字）、所属项目、优先级（高 / 中 / 低）、截止日期。
-- **项目管理**：默认项目「工作 / 个人 / 学习」；支持新建（8 种颜色）、重命名、换色、删除；删除含任务的项目会二次确认并级联删除任务，且至少保留一个项目。
-- **筛选与排序**：按状态（全部 / 进行中 / 已完成）、优先级、项目筛选；按标题或备注搜索；支持「最新创建 / 截止日期最近 / 优先级最高」排序。
-- **统计面板**：全部任务、进行中（含今日到期数）、已完成与完成率、已逾期；统计随当前项目切换，进度卡片实时联动。
-- **日期语义**：今天到期、明天到期、已逾期、已完成（不再计入逾期）；统计的「今天」由浏览器本地日期传入，避免跨时区口径不一致。
-- **可靠体验**：表单前端 + 后端双重校验；删除 / 清除等破坏性操作统一二次确认；接口失败有错误提示、重试与降级处理；操作结果以 Toast 反馈。
-- **响应式**：桌面端固定侧边栏，移动端（≤960px）抽屉式侧边栏、卡片与任务列表自适应。
-- **可访问性**：语义化标签、原生 `<dialog>` 焦点管理、按钮 `aria-label`、`role="alert"` 错误提示、`prefers-reduced-motion` 支持。
-- **安全性**：SQL 全部参数化（排序字段走白名单）、LIKE 通配符转义、所有用户输入用 `textContent` 渲染以防 XSS、请求体大小限制 100KB。
+## 测试架构
 
-| 任务对话框 | 移动端 |
-| --- | --- |
-| ![任务对话框](docs/screenshots/task-dialog.png) | ![移动端界面](docs/screenshots/mobile.png) |
+```text
+需求 / 测试点
+    │
+    ├── test-points/                 # 测试设计资产：验证什么
+    │
+    ├── tests/<需求标题>/
+    │   ├── api/cases.json           # API 用例（TC-API-xxx）
+    │   ├── api/*.test.js            # node:test + 真实 HTTP + 内存 SQLite
+    │   ├── e2e/cases.json           # E2E 用例（TC-E2E-xxx）
+    │   └── e2e/*.spec.js            # Playwright + 真实 Chrome
+    │
+    ├── scripts/e2e-run.mjs          # 按需求 / 单条用例运行器
+    │
+    └── playwright-report / trace    # 报告、失败现场
+```
 
-移动端抽屉导航：
+分层原则：
 
-<img src="docs/screenshots/mobile-sidebar.png" width="300" alt="移动端侧边栏抽屉" />
-
-## 技术栈
-
-| 层 | 选型 |
-| --- | --- |
-| 运行时 | Node.js ≥ 22.5（使用内置 `node:sqlite`，开发与验证环境为 v22.22.1） |
-| 后端 | Express 5 + 内置 `http`，REST JSON API |
-| 数据库 | SQLite（`node:sqlite` 同步 API，文件默认 `data/todo.db`，测试使用 `:memory:`） |
-| 前端 | 原生 HTML + CSS + JavaScript（无构建步骤、无框架、无外部资源） |
-| E2E 测试 | Playwright Test（使用本机 Google Chrome，`channel: 'chrome'`） |
-| API 测试 | Node.js 内置 `node:test` + `fetch` |
+- **API 测试**回答「契约与业务规则是否正确」：状态码、字段校验、错误码、排序 / 筛选口径、数据落库、事务与约束。
+- **E2E 测试**回答「真实用户能否完成目标」：表单交互、弹窗、焦点、空状态、统计联动、刷新持久化、移动端布局、错误提示。
+- 两者不互相替代；API 测试快而稳，E2E 覆盖跨层旅程。
 
 ## 快速开始
 
 ```bash
-cd todo-system
 npm install
-npm start
+npm start                 # http://127.0.0.1:3000
+
+npm test                  # API + E2E
+npm run test:api          # 仅 API：18 条
+npm run test:e2e          # 仅 E2E：30 条（约 47s，1 worker）
+
+# 按需求运行（关键字模糊匹配 tests/ 下的需求目录）
+npm run test:e2e:req -- "新功能"
+npm run test:e2e:req -- "TaskFlow 基础功能"
+
+# 单条用例：按名称或「文件:行号」
+npm run test:e2e:case -- "提醒中心"
+npm run test:e2e:case -- "tests/TaskFlow 新功能需求文档/e2e/advanced.spec.js:25" --headed
+
+npm run test:e2e:ui       # Playwright UI 模式
+npm run test:e2e:report   # 查看最近一次 HTML 报告
 ```
 
-打开 <http://127.0.0.1:3000>。首次启动会自动创建 `data/todo.db` 并写入三个默认项目；再次启动数据仍在。
+环境要求：Node.js ≥ 22.5（使用内置 `node:sqlite`），本机 Google Chrome。
 
-可用环境变量：
+## 覆盖与指标
 
-| 变量 | 默认值 | 说明 |
-| --- | --- | --- |
-| `PORT` | `3000` | 监听端口 |
-| `HOST` | `127.0.0.1` | 监听地址；局域网访问可设为 `0.0.0.0` |
-| `DB_PATH` | `data/todo.db` | SQLite 文件路径，设为 `:memory:` 表示内存数据库 |
+| 指标 | 数量 |
+| --- | ---: |
+| 可执行自动化用例 | **48**（30 E2E + 18 API） |
+| v2 需求 case JSON | **90**（37 API + 53 E2E） |
+| 测试点 | **135**（v1 68 + v2 67） |
+| E2E 单轮耗时 | 约 **47s**（1 worker，本机 Chrome） |
+| 需求目录 | 2 个（基础功能 / 新功能需求文档） |
 
-```bash
-# 自定义端口与数据库位置
-PORT=8080 DB_PATH=/tmp/todo.db npm start
+覆盖范围：
 
-# 开发模式（文件变更自动重启）
-npm run dev
-```
+- 基础功能：任务 CRUD、完成状态、项目、筛选、搜索、排序、统计、日期语义、错误处理、移动端与可访问性。
+- 新功能：R1 日期视图、R2 重复任务、R3 子任务、R4 截止时间与提醒、R5 快速录入、R6 自定义视图、R7 批量操作与撤销、R8 日历、R9 模板、R10 导出导入与备份。
 
-## 测试
+## 设计决策
 
-```bash
-npm test            # 依次运行 API 测试 + E2E 测试
-npm run test:api    # 仅 API 测试（9 个用例）
-npm run test:e2e    # 仅 E2E 测试（18 个用例，真实 Chrome，无头）
-E2E_SLOW_MO=250 npx playwright test --headed --workers=1  # 有头慢速演示，可肉眼观看每一步操作
-E2E_VIDEO=on E2E_SLOW_MO=250 npx playwright test --headed --workers=1  # 录制每个用例的视频（webm）
-npm run test:e2e:ui # Playwright UI 模式，便于调试
-npm run test:e2e:report # 查看最近一次 HTML 报告
-```
+- **按需求分目录**：`tests/<需求标题>/{api,e2e}`，API 与 E2E 分 JSON、分测试文件；基线测试保留为回归，不被新需求覆盖。
+- **数据隔离**：每个 E2E 用例开始前通过真实 API `resetData()` 清理任务、视图、模板与自定义项目；测试服务使用 `:memory:` SQLite，每次运行都是全新数据。
+- **自动起服务**：Playwright `webServer` 以 `PORT=4173 DB_PATH=:memory:` 启动真实服务，`reuseExistingServer: false`，不污染本机数据。
+- **定位策略**：以 `getByRole` / 可访问名称 / `label` / `placeholder` 为主，避免 DOM 层级与 `nth-child`；定位契约见 [ADR-001](docs/knowledge-base/03-decisions/ADR-001-locator-strategy.md)。
+- **失败可诊断**：失败保留 trace 与截图；需要演示时可用 `E2E_SLOW_MO`、`E2E_VIDEO`。
+- **运行器**：`scripts/e2e-run.mjs` 支持按需求目录与单条用例运行，额外参数透传给 Playwright。
+- **为什么 API / E2E 分开**：职责、成本与稳定性不同，详见 [ADR-002](docs/knowledge-base/03-decisions/ADR-002-e2e-test-architecture.md)。
 
-最近一次完整运行结果：
+## 工具链与 Skills
 
-- API 测试：**9 passed**
-- E2E 测试：**18 passed**（约 19s，1 worker）
+| 工具 | 作用 |
+| --- | --- |
+| `scripts/e2e-run.mjs` | 按需求 / 单条用例运行，支持 headed、slow-mo、debug 参数透传 |
+| `skills/test-code-generator` | 需求文档 → 测试点 → case JSON → 可执行测试，并做结构校验 |
+| `skills/test-case-xmind` | case JSON → 带优先级与 API/E2E 标签的多工作表 Xmind |
+| `skills/page-scanner` | 写 E2E 前扫描页面结构，输出推荐定位与弱定位清单 |
+| `skills/test-knowledge-archive` | 测试完成后归档真实运行证据，回写知识库 |
 
-### E2E 测试是怎么跑的
+Skills 的详细说明见 [skills/README.md](skills/README.md)。
 
-- Playwright 的 `webServer` 会自动启动真实服务：`PORT=4173 DB_PATH=:memory:`，因此**每次运行都是全新数据库**，不会污染本机数据；`reuseExistingServer: false` 保证不复用旧进程。
-- 用例串行执行（`workers: 1`），每个用例开始前通过 `tests/e2e/helpers.js` 的 `resetData()` 调用真实 API 清理任务、自定义项目并恢复默认项目，用例之间完全独立。
-- 测试全部通过**用户可见的角色 / 标签 / 文本**定位（`getByRole`、`getByLabel`、`getByRole('dialog')` 等），不依赖 CSS 类名或内部函数；等待全部使用自动等待断言，没有固定 sleep。
-- 断言覆盖界面、统计、URL 刷新后的持久化，并在关键路径再用 API 核对落库字段。
-- 失败时自动保留 trace、截图，位于 `test-results/`；HTML 报告位于 `playwright-report/`。
-
-> 默认使用本机已安装的 Google Chrome（`playwright.config.js` 中 `channel: 'chrome'`）。如果机器没有 Chrome，可安装 Chrome，或删除该行后执行 `npx playwright install chromium` 改用 Playwright 自带浏览器。
-
-### E2E 用例清单
-
-| 文件 | 用例 | 覆盖点 |
-| --- | --- | --- |
-| `tests/e2e/tasks.spec.js` | 首次访问展示空状态、默认项目与零统计 | 初始渲染、默认项目、统计 / 进度 / 禁用态 |
-| | 创建任务：完整信息入库、实时统计并在刷新后保留 | 对话框表单、项目 / 优先级 / 日期、徽标、统计与侧边栏计数、刷新持久化、API 核对 |
-| | 表单校验：空标题与纯空格被拦截，Escape 可关闭对话框 | 前端校验、错误提示与 `aria-invalid`、输入后错误自动消失、键盘关闭、无脏数据 |
-| | 编辑与删除任务：修改字段、取消删除与确认删除 | 回填表单、改标题 / 备注 / 项目 / 优先级 / 清空日期、编辑校验、取消与确认删除、刷新持久化 |
-| | 完成状态：勾选 / 取消、按状态筛选与清除已完成 | 勾选与取消、完成率、进度、全部 / 进行中 / 已完成筛选、空状态、批量清除的取消与确认 |
-| | 在空筛选视图下新建任务：自动重置筛选并立即展示新任务 | 搜索无结果 / 已完成视图 / 优先级筛选下新建，自动重置筛选并显示新任务 |
-| | 截止日期：今天到期 / 已逾期徽标与逾期统计随完成状态更新 | 逾期 / 今天 / 无日期徽标、逾期统计高亮、完成后不再逾期 |
-| `tests/e2e/filters.spec.js` | 按优先级筛选只影响列表，不改变统计口径 | 优先级筛选、与状态 / 搜索叠加、空状态、清除筛选、统计不随筛选变化 |
-| | 搜索匹配标题与备注，清空后恢复列表 | 备注搜索、标题搜索、无结果、清空恢复 |
-| | 排序：按截止日期最近与按优先级最高 | 默认排序、两种排序、已完成沉底与空日期处理、刷新后回到默认排序 |
-| `tests/e2e/projects.spec.js` | 创建项目后自动切换，在项目内新建任务并编辑项目 | 新建项目（名称 + 颜色）、自动进入项目视图、空状态新建默认项目、编辑名称与颜色、任务徽标同步 |
-| | 在项目视图新建任务时改选其他项目，保存后自动切到目标任务所属项目 | 跨项目创建后的视图切换与统计更新 |
-| | 项目名称重复或为空时给出错误提示 | 项目表单前端校验、服务端 409 重名提示与错误清除 |
-| | 删除项目：先取消，再确认并级联删除项目内任务 | 删除确认文案（含任务数）、取消、确认、级联删除任务、回到所有任务、刷新后不复活 |
-| | 项目视图下统计独立，清除已完成只影响当前项目 | 项目维度统计 / 进度 / 计数、按项目清除已完成、切换项目与全局视图、刷新持久化 |
-| `tests/e2e/ui.spec.js` | 加载失败时展示错误提示，点击重试后恢复 | 拦截任务接口返回 500、错误横幅、隐藏旧列表 / 空状态、重试恢复 |
-| | 创建任务接口失败时保留对话框并展示服务端错误 | POST 返回 400 字段错误、保留用户输入与对话框、错误标记、取消后仍可用 |
-| | 移动端（390×844）侧边栏以抽屉形式打开，可切换项目并自动收起 | 移动端布局、抽屉打开 / 遮罩关闭、切换项目收起、默认项目选择、返回所有任务 |
-
-API 测试位于 `tests/api/api.test.js`，覆盖健康检查、默认数据、字段校验与默认值、筛选 / 搜索 / 排序、LIKE 通配符转义、完成状态与 `completedAt`、删除与清除已完成、项目 CRUD 约束（重名、非空项目、最后一个项目）、统计口径、非法 JSON / 超大请求体等协议边界。
-
-## 项目结构
+## 目录结构
 
 ```text
-todo-system/
-├── server/
-│   ├── index.js          # 进程入口：读取环境变量、打开数据库、监听端口、优雅退出
-│   ├── app.js            # createApp({ db, publicDir })：全部 REST 路由、校验与统一错误处理
-│   └── db.js             # openDatabase()：建表、索引、默认项目种子数据
-├── public/
-│   ├── index.html        # 单页界面与三个原生 <dialog>（任务 / 项目 / 确认）
-│   ├── styles.css        # 设计变量、桌面与移动端响应式样式
-│   └── app.js            # 状态管理、API 封装、渲染、事件委托、Toast / 确认框
+.
+├── server/                  # 被测应用：Express 5 + SQLite
+├── public/                  # 被测应用：原生 HTML / CSS / JS
 ├── tests/
-│   ├── api/api.test.js   # node:test API 测试
-│   └── e2e/
-│       ├── helpers.js    # resetData、createTask、taskRow、日期工具等
-│       ├── tasks.spec.js
-│       ├── filters.spec.js
-│       ├── projects.spec.js
-│       └── ui.spec.js
-├── test-points/          # 测试点清单（独立目录，按模块分文件；见 test-points/README.md）
-│   ├── README.md         # 总览、流程、审查机制、统计、会话审查规则
-│   ├── 01-*.md ~ 09-*.md # 各模块测试点（TP-01 ~ TP-54）
-│   ├── 10-gaps.md        # 缺口 / Backlog（TP-55 ~ TP-68）
-│   └── TEMPLATE.md       # 新增测试点模板
-├── scripts/
-│   └── xmind_writer.py   # 通用 Xmind 写入器（Python 标准库，多 Sheet + 标签，用于生成测试用例 .xmind）
+│   ├── TaskFlow 基础功能/   # v1 基线（9 API + 18 E2E）
+│   ├── TaskFlow 新功能需求文档/  # v2 需求（9 API + 12 E2E + case JSON）
+│   └── support/helpers.js   # resetData、openApp、taskRow 等共享 helpers
+├── test-points/             # 测试点（v1 模块 + v2 需求目录）
+├── test-cases/              # Xmind 测试用例产物
+├── skills/                  # 4 个可复用测试 Skills
+├── scripts/                 # E2E 运行器
 ├── docs/
-│   ├── screenshots/      # 界面截图
+│   ├── requirements/        # 需求摘要（仓库内可追溯）
+│   ├── knowledge-base/      # 系统设计、E2E 手册、定位策略、ADR、复盘
+│   └── screenshots/         # 界面截图
 ├── playwright.config.js
 ├── package.json
-└── README.md
+└── PRODUCT.md               # 被测应用说明（功能、API、数据模型）
 ```
 
-## API 说明
+## 已知边界与后续
 
-所有接口以 `/api` 为前缀，请求 / 响应均为 JSON（`DELETE /api/tasks/:id` 返回 `204`）。错误统一格式：
+- 当前 E2E 串行执行（`workers: 1`），优先保证共享内存库下的稳定性；后续可按 worker 分配独立 DB / 端口再并行。
+- 当前仅覆盖本机 Chrome；多浏览器矩阵与可访问性扫描（axe）在后续计划中。
+- API 测试在进程内启动真实 Express + 内存库（白盒启动、黑盒断言）；如需完全解耦，可改为 spawn 独立进程。
+- 「提效」尚未建立手工回归基线；目前只陈述可复现的事实：48 条用例、单轮约 47s、一条命令运行。
+- CI：见 `.github/workflows/test.yml`（API + E2E，失败上传报告）。
 
-```json
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "请输入任务标题",
-    "fields": { "title": "请输入任务标题" }
-  }
-}
-```
+## 文档索引
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| `GET` | `/api/health` | 健康检查 |
-| `GET` | `/api/projects` | 项目列表，含 `taskCount`、`activeCount` |
-| `POST` | `/api/projects` | 新建项目：`{ name, color? }`；名称 1–30 字、大小写不敏感唯一；返回 `201` |
-| `PATCH` | `/api/projects/:id` | 修改项目 `name` / `color` |
-| `DELETE` | `/api/projects/:id?force=true` | 删除项目；含任务且未带 `force=true` 返回 `409 PROJECT_NOT_EMPTY`；最后一个项目返回 `409 LAST_PROJECT` |
-| `GET` | `/api/stats?projectId=&today=` | 统计：`total / active / completed / overdue / dueToday / completionRate`；`today` 为 `YYYY-MM-DD`（默认服务器本地日期） |
-| `GET` | `/api/tasks` | 查询任务，支持 `status=all\|active\|completed`、`priority=low\|medium\|high`、`projectId`、`q`（匹配标题或备注）、`sort=created_desc\|due_asc\|priority_desc` |
-| `POST` | `/api/tasks` | 新建任务：`{ title, projectId, notes?, priority?, dueDate? }`；返回 `201` |
-| `PATCH` | `/api/tasks/:id` | 局部更新任意字段（含 `completed`）；标记完成写入 `completedAt`，取消完成清空；`dueDate: null` 可清除日期 |
-| `DELETE` | `/api/tasks/:id` | 删除任务，返回 `204` |
-| `POST` | `/api/tasks/clear-completed` | 清除已完成任务：`{ projectId? }`；返回 `{ deleted }` |
-
-任务响应示例：
-
-```json
-{
-  "id": 1,
-  "title": "撰写季度复盘报告",
-  "notes": "整理 Q4 数据与下季度目标",
-  "projectId": 1,
-  "priority": "high",
-  "dueDate": "2026-12-18",
-  "completed": false,
-  "completedAt": null,
-  "createdAt": "2026-12-17T10:43:57.884Z",
-  "updatedAt": "2026-12-17T10:43:57.884Z",
-  "project": { "id": 1, "name": "工作", "color": "#4f6ef7" }
-}
-```
-
-### 校验与业务规则
-
-- 任务标题：字符串，裁剪后 1–100 字；备注：≤1000 字；项目名：裁剪后 1–30 字。
-- 优先级：`low` / `medium` / `high`，默认 `medium`；截止日期：真实存在的 `YYYY-MM-DD` 或 `null`。
-- 任务必须属于一个已存在的项目；删除项目会级联删除该项目下所有任务。
-- 任务列表排序默认未完成在前；`due_asc` 中无截止日期的任务排在未完成任务末尾；已完成任务始终沉底（`status=completed` 时除外）。
-- 项目颜色为 `#RRGGBB`，存储时统一转小写。
-- 错误码：`VALIDATION_ERROR`(400)、`INVALID_BODY`(400)、`INVALID_JSON`(400)、`PAYLOAD_TOO_LARGE`(413)、`PROJECT_NOT_FOUND` / `TASK_NOT_FOUND` / `NOT_FOUND`(404)、`PROJECT_NAME_TAKEN` / `PROJECT_NOT_EMPTY` / `LAST_PROJECT`(409)、`INTERNAL_ERROR`(500)。
-
-## 数据模型
-
-```sql
-projects (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL COLLATE NOCASE UNIQUE,
-  color TEXT NOT NULL DEFAULT '#4f6ef7',
-  created_at TEXT NOT NULL
-)
-
-tasks (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  notes TEXT NOT NULL DEFAULT '',
-  project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-  priority TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low','medium','high')),
-  due_date TEXT,                       -- YYYY-MM-DD（NULL 表示无截止日期）
-  completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0,1)),
-  completed_at TEXT,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-)
-```
-
-外键约束 `PRAGMA foreign_keys = ON`，并为 `project_id`、`completed`、`due_date` 建立索引。
-
-## 设计取舍与已知边界
-
-- **单用户 / 无登录**：定位为个人或本地团队直接使用的待办系统，未包含账号、权限与多租户；如需公网部署，应在外层增加认证与 HTTPS。
-- **`node:sqlite` 为 Node.js 内置实验特性**：本项目使用 `--disable-warning=ExperimentalWarning` 抑制启动警告，接口在 Node 22.x 上稳定可用；如要兼容更早的 Node 版本，可将 `server/db.js` 替换为 `better-sqlite3`（SQL 与调用方式基本一致）。
-- **日期是不带时区的 `YYYY-MM-DD`**：逾期 / 今日到期完全按传入的 `today` 做字符串日期比较，不涉及时分秒；前端始终发送浏览器本地日期。
-- **筛选状态保存在内存中**：刷新后回到默认「全部 / 全部优先级 / 最新创建」，项目与任务数据持久化在 SQLite。
-- **新建任务后自动保证可见**：会重置状态 / 优先级 / 搜索筛选；若在项目视图里把任务建到了另一个项目，会自动切换到目标任务所属项目。
-- **只监听 `127.0.0.1`**：默认仅本机可访问；需要局域网访问时显式设置 `HOST=0.0.0.0`。
+- [被测应用说明](PRODUCT.md)
+- [tests 目录说明](tests/README.md)
+- [测试点清单](test-points/README.md)
+- [Xmind 用例目录](test-cases/README.md)
+- [工程知识库](docs/knowledge-base/README.md)
+- [E2E 测试手册](docs/knowledge-base/02-testing/e2e-playbook.md)
+- [需求摘要：TaskFlow 新功能](docs/requirements/taskflow-v2.md)

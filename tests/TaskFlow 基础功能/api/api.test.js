@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { openDatabase } from '../../server/db.js';
-import { createApp } from '../../server/app.js';
+import { openDatabase } from '../../../server/db.js';
+import { createApp } from '../../../server/app.js';
 
 function pad2(n) {
   return String(n).padStart(2, '0');

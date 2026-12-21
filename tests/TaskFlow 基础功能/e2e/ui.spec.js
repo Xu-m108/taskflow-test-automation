@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { resetData, openApp, taskRow } from './helpers.js';
+import { resetData, openApp, taskRow } from '../../support/helpers.js';
 
 test.describe('界面健壮性与响应式布局', () => {
   test.beforeEach(async ({ request, page }) => {

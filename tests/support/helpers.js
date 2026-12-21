@@ -32,6 +32,24 @@ export async function resetData(request) {
     expect([204, 404]).toContain(res.status());
   }
 
+  const viewsRes = await request.get('/api/views');
+  if (viewsRes.ok()) {
+    const { views } = await viewsRes.json();
+    for (const view of views) {
+      const res = await request.delete(`/api/views/${view.id}`);
+      expect([200, 404]).toContain(res.status());
+    }
+  }
+
+  const templatesRes = await request.get('/api/templates');
+  if (templatesRes.ok()) {
+    const { templates } = await templatesRes.json();
+    for (const template of templates) {
+      const res = await request.delete(`/api/templates/${template.id}`);
+      expect([200, 404]).toContain(res.status());
+    }
+  }
+
   const projectsRes = await request.get('/api/projects');
   expect(projectsRes.ok()).toBeTruthy();
   const { projects } = await projectsRes.json();

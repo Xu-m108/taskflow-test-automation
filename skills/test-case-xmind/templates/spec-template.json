@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "requirementTitle": "示例需求文档",
+    "requirementId": "demo-feature",
+    "xmindName": "示例需求文档-测试用例.xmind",
+    "docTitle": "示例需求文档",
+    "version": "V1.0",
+    "docDate": "2026-12-18",
+    "author": "示例作者",
+    "status": "待评审",
+    "url": "https://example.com/doc",
+    "modules": [
+      { "key": "GL", "name": "全局规则" },
+      { "key": "F1", "name": "F1 示例功能" }
+    ],
+    "sceneTags": ["正向", "异常", "边界", "体验", "兼容"],
+    "priorityRule": "全局规则、P0 功能的主路径与关键校验、既有核心回归为 P0；P0 功能的次要场景、P1 功能与性能基线为 P1；P2 功能、兼容性与可访问性为 P2",
+    "scope": "全局规则 + F1 示例功能",
+    "outOfScope": "探索方向 / 非目标（暂不排期）",
+    "assumptions": [
+      "待确认问题暂按文档建议方案作为预期基线",
+      "接口路径与字段为建议写法，以研发接口设计为准"
+    ],
+    "notes": [
+      "本文件是 spec 模板：复制后替换 meta / testPoints / cases 即可生成 Xmind"
+    ]
+  },
+  "testPoints": [
+    {
+      "id": "TP-GL-01",
+      "module": "全局规则",
+      "point": "日期与统计口径：逾期仅统计未完成且已过截止时间的任务；已完成任务不逾期",
+      "priority": "P0",
+      "layer": "API+E2E",
+      "source": "全局规则 1"
+    },
+    {
+      "id": "TP-F1-01",
+      "module": "F1 示例功能",
+      "point": "用户完成主流程后，界面显示正确结果且刷新后仍保留",
+      "priority": "P0",
+      "layer": "E2E",
+      "source": "F1 验收标准 1"
+    },
+    {
+      "id": "TP-F1-02",
+      "module": "F1 示例功能",
+      "point": "当必填字段为空或超长时，接口返回对应字段错误且不写入数据",
+      "priority": "P1",
+      "layer": "API",
+      "source": "F1 验收标准 2"
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-API-001",
+      "type": "API",
+      "module": "F1 示例功能",
+      "title": "创建资源-必填字段为空或超长时返回字段错误且不落库",
+      "priority": "P1",
+      "scene": "异常",
+      "tps": ["TP-F1-02", "TP-GL-01"],
+      "detail": {
+        "interface": "POST /api/resources（建议写法，以研发接口设计为准）",
+        "request": "分别提交 title 为空、纯空格、超长 101 字；body 缺字段的请求",
+        "expected": "均返回 400 VALIDATION_ERROR；fields.title 给出对应提示；数据条数不变；已完成任务不计入逾期（如涉及）"
+      }
+    },
+    {
+      "id": "TC-E2E-001",
+      "type": "E2E",
+      "module": "F1 示例功能",
+      "title": "主流程：创建后列表显示完整信息，刷新后仍保留",
+      "priority": "P0",
+      "scene": "正向",
+      "tps": ["TP-F1-01"],
+      "detail": {
+        "precondition": "已打开系统首页，默认数据已准备",
+        "steps": [
+          "点击新建入口，填写标题、备注并选择选项",
+          "提交并在列表中查看结果",
+          "刷新页面后再次查看"
+        ],
+        "expected": "弹窗关闭并出现成功提示；列表显示新记录且字段/徽标正确；统计同步更新；刷新后记录仍存在"
+      }
+    }
+  ]
+}

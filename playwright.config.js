@@ -9,9 +9,14 @@ const slowMo = Math.max(0, Number(process.env.E2E_SLOW_MO) || 0);
 //   E2E_VIDEO=on E2E_SLOW_MO=250 npx playwright test --headed --workers=1
 // 可选值：on / off / retain-on-failure / on-first-retry / on-all-retries
 const video = process.env.E2E_VIDEO || 'off';
+// 本地默认使用已安装的 Google Chrome；CI 下使用 Playwright 自带 Chromium。
+// 如需固定通道，可设置 PW_CHANNEL=chrome。
+const channel = process.env.PW_CHANNEL ?? (process.env.CI ? undefined : 'chrome');
 
 export default defineConfig({
-  testDir: './tests/e2e',
+  testDir: './tests',
+  // 只收集各需求 e2e/ 下的 *.spec.js，避免把 api/*.test.js 当 Playwright 用例
+  testMatch: '**/*.spec.js',
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
@@ -24,8 +29,7 @@ export default defineConfig({
   ],
   use: {
     baseURL: BASE_URL,
-    // 使用本机已安装的 Google Chrome，无需额外下载浏览器
-    channel: 'chrome',
+    ...(channel ? { channel } : {}),
     locale: 'zh-CN',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',

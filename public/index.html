@@ -25,24 +25,66 @@
         </button>
       </div>
 
-      <nav class="side-nav" aria-label="任务视图">
-        <button type="button" class="nav-item active" id="allTasksBtn" aria-current="true">
-          <span class="nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/></svg>
-          </span>
-          <span class="nav-label">所有任务</span>
-          <span class="nav-count" id="navAllCount">0</span>
-        </button>
-      </nav>
+      <div class="sidebar-scroll" id="sidebarScroll">
+        <nav class="side-nav" aria-label="任务视图">
+          <button type="button" class="nav-item active" id="allTasksBtn" aria-current="true">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/></svg>
+            </span>
+            <span class="nav-label">所有任务</span>
+            <span class="nav-count" id="navAllCount">0</span>
+          </button>
+        </nav>
 
-      <div class="side-section-head">
-        <span>我的项目</span>
-        <button type="button" class="icon-btn tiny" id="addProjectBtn" aria-label="新建项目" title="新建项目">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        </button>
+        <div class="side-section-head">
+          <span>计划</span>
+        </div>
+        <nav class="side-nav plan-nav" id="planList" aria-label="计划视图">
+          <button type="button" class="nav-item plan-item" id="navTodayBtn" data-plan="today">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="nav-label">今天</span>
+            <span class="nav-count" id="navTodayCount">0</span>
+          </button>
+          <button type="button" class="nav-item plan-item" id="navUpcomingBtn" data-plan="upcoming">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5.5" width="16" height="14.5" rx="3" stroke="currentColor" stroke-width="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8.5 14h2M13.5 14h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <span class="nav-label">即将到来</span>
+            <span class="nav-count" id="navUpcomingCount">0</span>
+          </button>
+          <button type="button" class="nav-item plan-item" id="navOverdueBtn" data-plan="overdue">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5l8.5 15h-17l8.5-15z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1" fill="currentColor"/></svg>
+            </span>
+            <span class="nav-label">已逾期</span>
+            <span class="nav-count" id="navOverdueCount">0</span>
+          </button>
+          <button type="button" class="nav-item plan-item" id="navCalendarBtn" data-plan="calendar">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5h17M8 3.5v3.5M16 3.5v3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 13h3v3h-3zM13.5 13h3v3h-3z" fill="currentColor" opacity=".55"/></svg>
+            </span>
+            <span class="nav-label">日历</span>
+          </button>
+        </nav>
+
+        <div id="savedViewsSection" class="hidden">
+          <div class="side-section-head">
+            <span>我的视图</span>
+          </div>
+          <ul class="saved-view-list" id="savedViewList" aria-label="我的视图"></ul>
+        </div>
+
+        <div class="side-section-head">
+          <span>我的项目</span>
+          <button type="button" class="icon-btn tiny" id="addProjectBtn" aria-label="新建项目" title="新建项目">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <ul class="project-list" id="projectList" aria-label="项目列表"></ul>
       </div>
-
-      <ul class="project-list" id="projectList" aria-label="项目列表"></ul>
 
       <div class="sidebar-footer">
         <div class="progress-card">
@@ -69,23 +111,55 @@
 
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input id="searchInput" type="search" placeholder="搜索任务标题或备注…" aria-label="搜索任务" autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="搜索任务标题、备注或子任务…" aria-label="搜索任务" autocomplete="off" />
         </div>
 
-        <button type="button" class="btn btn-primary" id="newTaskBtn" aria-label="新建任务">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-          <span>新建任务</span>
-        </button>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn topbar-icon" id="reminderBtn" aria-label="提醒中心" title="提醒中心" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 5 2 6 2 6h-15s2-1 2-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 19a2.2 2.2 0 0 0 4 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="unread-dot hidden" id="reminderUnread">0</span>
+          </button>
+
+          <div class="menu-anchor">
+            <button type="button" class="icon-btn topbar-icon" id="moreBtn" aria-label="更多" title="更多" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>
+            </button>
+            <div id="moreMenu" class="menu-popover hidden" role="menu">
+              <button type="button" class="menu-item" id="openDataDialogBtn" role="menuitem">数据与备份</button>
+            </div>
+          </div>
+
+          <div class="new-task-split">
+            <button type="button" class="btn btn-primary" id="newTaskBtn" aria-label="新建任务">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+              <span>新建任务</span>
+            </button>
+            <button type="button" class="btn btn-primary new-task-caret" id="newTaskMenuBtn" aria-label="更多新建方式" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9.5l5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="newTaskMenu" class="menu-popover hidden" role="menu">
+              <button type="button" class="menu-item" id="newFromTemplateBtn" role="menuitem">从模板新建</button>
+              <button type="button" class="menu-item" id="manageTemplatesBtn" role="menuitem">管理模板</button>
+            </div>
+          </div>
+        </div>
       </header>
 
-      <div class="content">
+      <div class="content" id="content">
         <section class="page-head" aria-labelledby="pageTitle">
           <p class="eyebrow" id="pageEyebrow">任务总览</p>
-          <h1 id="pageTitle">所有任务</h1>
+          <div class="page-title-row">
+            <h1 id="pageTitle">所有任务</h1>
+            <div id="viewModBar" class="view-mod-bar hidden">
+              <span class="modified-badge">已修改</span>
+              <button type="button" class="link-btn neutral" id="restoreViewBtn">还原</button>
+              <button type="button" class="link-btn neutral" id="updateViewBtn">更新视图</button>
+            </div>
+          </div>
           <p class="page-sub" id="pageSubtitle">加载中…</p>
         </section>
 
-        <section class="stats-grid" aria-label="任务统计">
+        <section class="stats-grid" id="statsGrid" aria-label="任务统计">
           <article class="stat-card" data-kind="total">
             <span class="stat-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -93,13 +167,12 @@
             <div class="stat-info">
               <p class="stat-label">全部任务</p>
               <p class="stat-value" id="statTotal">0</p>
-              <p class="stat-sub" id="statTotalSub">当前视图</p>
+              <p class="stat-sub" id="statTotalSub">全部项目</p>
             </div>
           </article>
-
           <article class="stat-card" data-kind="active">
             <span class="stat-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.500" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
             <div class="stat-info">
               <p class="stat-label">进行中</p>
@@ -107,7 +180,6 @@
               <p class="stat-sub" id="statActiveSub">暂无今日到期</p>
             </div>
           </article>
-
           <article class="stat-card" data-kind="completed">
             <span class="stat-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M8.2 12.3l2.7 2.7 5-5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -118,7 +190,6 @@
               <p class="stat-sub" id="statCompletedSub">完成率 0%</p>
             </div>
           </article>
-
           <article class="stat-card" data-kind="overdue">
             <span class="stat-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5l8.5 15h-17l8.5-15z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1" fill="currentColor"/></svg>
@@ -139,7 +210,19 @@
           <button type="button" class="btn btn-sm btn-secondary" id="retryBtn">重试</button>
         </div>
 
-        <section class="panel task-panel" aria-label="任务列表">
+        <!-- 任务列表 -->
+        <section class="panel task-panel" id="taskPanel" aria-label="任务列表">
+          <div class="quick-add-wrap" id="quickAddWrap">
+            <form class="quick-add-form" id="quickAddForm" autocomplete="off">
+              <span class="quick-add-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M13 3L5.5 13.2h5.7L10 21l8-10.8h-5.6L13 3z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+              </span>
+              <input id="quickAddInput" type="text" maxlength="200" placeholder="快速添加：明天下午3点前 交周报 #工作 !高" aria-label="快速添加任务" autocomplete="off" />
+              <button type="submit" class="btn btn-sm btn-secondary quick-add-submit" id="quickAddSubmitBtn">添加</button>
+            </form>
+            <div id="quickAddPreview" class="quick-add-preview hidden" aria-live="polite"></div>
+          </div>
+
           <div class="toolbar">
             <div class="tabs" role="tablist" aria-label="按状态筛选">
               <button type="button" role="tab" data-status="all" class="active" aria-selected="true">全部</button>
@@ -147,6 +230,11 @@
               <button type="button" role="tab" data-status="completed" aria-selected="false">已完成</button>
             </div>
             <div class="toolbar-right">
+              <button type="button" class="btn btn-sm btn-secondary filter-toggle" id="filterBtn" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>筛选</span>
+                <span class="filter-badge hidden" id="filterBadge">0</span>
+              </button>
               <div class="select-wrap">
                 <select id="priorityFilter" aria-label="按优先级筛选">
                   <option value="all">全部优先级</option>
@@ -165,9 +253,77 @@
             </div>
           </div>
 
+          <div class="filter-panel hidden" id="filterPanel">
+            <div class="filter-grid">
+              <div class="filter-group">
+                <span class="filter-label">项目</span>
+                <div class="check-pills" id="filterProjects"></div>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">优先级</span>
+                <div class="check-pills" id="filterPriorities">
+                  <label class="check-pill"><input type="checkbox" value="high" aria-label="筛选优先级：高" /><span>高</span></label>
+                  <label class="check-pill"><input type="checkbox" value="medium" aria-label="筛选优先级：中" /><span>中</span></label>
+                  <label class="check-pill"><input type="checkbox" value="low" aria-label="筛选优先级：低" /><span>低</span></label>
+                </div>
+              </div>
+              <div class="filter-group">
+                <label class="filter-label" for="dueFilterType">截止日期</label>
+                <div class="select-wrap filter-select">
+                  <select id="dueFilterType">
+                    <option value="any">不限</option>
+                    <option value="today">今天</option>
+                    <option value="upcoming">即将到来（明天至第 7 天）</option>
+                    <option value="overdue">已逾期</option>
+                    <option value="none">无截止日期</option>
+                    <option value="custom">自定义范围</option>
+                  </select>
+                </div>
+                <div class="due-custom-range hidden" id="dueCustomRange">
+                  <input type="date" id="dueFilterFrom" aria-label="自定义开始日期" />
+                  <span>至</span>
+                  <input type="date" id="dueFilterTo" aria-label="自定义结束日期" />
+                </div>
+              </div>
+            </div>
+            <div class="filter-actions">
+              <button type="button" class="link-btn neutral" id="clearFilterPanelBtn">清除全部</button>
+              <button type="button" class="btn btn-sm btn-primary" id="saveViewBtn">保存为视图</button>
+            </div>
+          </div>
+
+          <div class="filter-chips hidden" id="filterChips" aria-live="polite"></div>
+
           <div class="list-meta">
             <span id="resultCount">共 0 个任务</span>
-            <button type="button" class="link-btn" id="clearCompletedBtn" disabled>清除已完成</button>
+            <div class="list-meta-actions">
+              <button type="button" class="link-btn neutral" id="batchManageBtn">批量管理</button>
+              <button type="button" class="link-btn" id="clearCompletedBtn" disabled>清除已完成</button>
+            </div>
+          </div>
+
+          <div class="batch-bar hidden" id="batchBar" aria-label="批量操作">
+            <div class="batch-bar-row">
+              <strong id="batchCount">已选 0 项</strong>
+              <button type="button" class="link-btn neutral" id="batchSelectAllBtn">全选当前列表</button>
+              <button type="button" class="link-btn neutral" id="batchExitBtn">退出</button>
+              <div class="batch-spacer"></div>
+              <button type="button" class="btn btn-sm btn-secondary" data-batch="complete">标记完成</button>
+              <button type="button" class="btn btn-sm btn-secondary" data-batch="uncomplete">标记未完成</button>
+              <select id="batchMoveProject" class="mini-select" aria-label="批量移动到项目">
+                <option value="">移动到项目…</option>
+              </select>
+              <select id="batchPriority" class="mini-select" aria-label="批量修改优先级">
+                <option value="">修改优先级…</option>
+                <option value="high">高优先级</option>
+                <option value="medium">中优先级</option>
+                <option value="low">低优先级</option>
+              </select>
+              <input type="date" id="batchDueDate" class="mini-input" aria-label="批量截止日期" />
+              <button type="button" class="btn btn-sm btn-secondary" id="batchSetDueBtn">设置日期</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="batchClearDueBtn">清除日期</button>
+              <button type="button" class="btn btn-sm btn-danger" data-batch="delete">删除</button>
+            </div>
           </div>
 
           <div class="loading-state" id="loadingState">
@@ -183,7 +339,40 @@
             </span>
             <h3 id="emptyTitle">还没有任务</h3>
             <p id="emptyText">创建一个任务，开始高效的一天吧。</p>
-            <button type="button" class="btn btn-primary hidden" id="emptyAction" data-action="none">新建任务</button>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary hidden" id="emptyAction" data-action="none">新建任务</button>
+              <button type="button" class="btn btn-secondary hidden" id="emptyActionSecondary" data-action="none">查看全部任务</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 日历视图 -->
+        <section class="panel calendar-panel hidden" id="calendarPanel" aria-label="日历视图">
+          <div class="calendar-toolbar">
+            <div class="calendar-nav">
+              <button type="button" class="icon-btn" id="calPrevBtn" aria-label="上一月">‹</button>
+              <h2 id="calTitle">2026年12月</h2>
+              <button type="button" class="icon-btn" id="calNextBtn" aria-label="下一月">›</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="calTodayBtn">今天</button>
+            </div>
+            <div class="calendar-filters">
+              <div class="select-wrap">
+                <select id="calProjectFilter" aria-label="按项目筛选日历">
+                  <option value="all">全部项目</option>
+                </select>
+              </div>
+              <label class="inline-check"><input type="checkbox" id="calShowCompleted" /><span>显示已完成</span></label>
+            </div>
+          </div>
+          <div class="calendar-loading hidden" id="calendarLoading"><span class="spinner" aria-hidden="true"></span><span>正在加载日历…</span></div>
+          <div class="calendar-grid-wrap" id="calendarGridWrap"></div>
+          <div class="calendar-agenda" id="calendarAgenda"></div>
+          <div class="calendar-unscheduled" id="unscheduledPanel">
+            <button type="button" class="unscheduled-toggle" id="unscheduledToggle" aria-expanded="true">
+              <span>未排期（<span id="unscheduledCount">0</span>）</span>
+              <span class="unscheduled-hint">拖到日期即可安排</span>
+            </button>
+            <ul class="unscheduled-list" id="unscheduledList"></ul>
           </div>
         </section>
       </div>
@@ -191,7 +380,7 @@
   </div>
 
   <!-- 新建 / 编辑任务 -->
-  <dialog id="taskDialog" class="modal" aria-labelledby="taskDialogTitle">
+  <dialog id="taskDialog" class="modal modal-wide" aria-labelledby="taskDialogTitle">
     <form id="taskForm" class="modal-form" novalidate>
       <header class="modal-head">
         <div>
@@ -241,11 +430,111 @@
         </div>
       </div>
 
+      <div class="form-grid">
+        <div class="field">
+          <label for="taskDueTime">具体时间</label>
+          <input id="taskDueTime" type="time" />
+        </div>
+        <div class="field">
+          <label for="taskRepeatType">重复</label>
+          <div class="select-wrap">
+            <select id="taskRepeatType">
+              <option value="none">不重复</option>
+              <option value="daily">每天</option>
+              <option value="weekly">每周</option>
+              <option value="monthly">每月</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="taskReminder">提醒</label>
+          <div class="select-wrap">
+            <select id="taskReminder">
+              <option value="none">不提醒</option>
+              <option value="0">准时提醒</option>
+              <option value="10">提前 10 分钟</option>
+              <option value="30">提前 30 分钟</option>
+              <option value="60">提前 1 小时</option>
+              <option value="1440">提前 1 天</option>
+              <option value="custom">自定义…</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="repeat-details hidden" id="repeatDetails">
+        <div class="field hidden" id="repeatWeekdaysField">
+          <span class="field-static-label">重复日</span>
+          <div class="weekday-pills" id="repeatWeekdays">
+            <label class="check-pill"><input type="checkbox" value="1" aria-label="周一" /><span>周一</span></label>
+            <label class="check-pill"><input type="checkbox" value="2" aria-label="周二" /><span>周二</span></label>
+            <label class="check-pill"><input type="checkbox" value="3" aria-label="周三" /><span>周三</span></label>
+            <label class="check-pill"><input type="checkbox" value="4" aria-label="周四" /><span>周四</span></label>
+            <label class="check-pill"><input type="checkbox" value="5" aria-label="周五" /><span>周五</span></label>
+            <label class="check-pill"><input type="checkbox" value="6" aria-label="周六" /><span>周六</span></label>
+            <label class="check-pill"><input type="checkbox" value="7" aria-label="周日" /><span>周日</span></label>
+          </div>
+        </div>
+        <div class="repeat-grid">
+          <div class="field hidden" id="repeatMonthDayField">
+            <label for="repeatMonthDay">每月日期</label>
+            <div class="input-unit">
+              <input id="repeatMonthDay" type="number" min="1" max="31" step="1" value="1" />
+              <span>号</span>
+            </div>
+            <label class="inline-check repeat-lastday-check"><input type="checkbox" id="repeatLastDay" /><span>每月最后一天</span></label>
+          </div>
+          <div class="field">
+            <label for="taskRepeatEnd">重复结束日期</label>
+            <input id="taskRepeatEnd" type="date" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field hidden" id="reminderCustomField">
+        <label for="taskReminderCustom">提前分钟数（1–10080）</label>
+        <input id="taskReminderCustom" type="number" min="1" max="10080" step="1" placeholder="例如：120" />
+      </div>
+      <p class="field-hint hidden" id="taskReminderHint"></p>
+
+      <div class="field checklist-field">
+        <div class="label-row">
+          <span class="field-static-label">检查清单</span>
+          <span class="counter" id="subtaskCounter">0/30</span>
+        </div>
+        <ul class="subtask-edit-list" id="taskSubtasksList"></ul>
+        <div class="subtask-add-row">
+          <input id="taskSubtaskInput" type="text" maxlength="100" placeholder="添加子任务，按 Enter 添加" aria-label="添加子任务" autocomplete="off" />
+          <button type="button" class="btn btn-sm btn-secondary" id="addSubtaskBtn">添加</button>
+        </div>
+      </div>
+
       <footer class="modal-actions">
         <button type="button" class="btn btn-ghost" id="taskCancelBtn">取消</button>
         <button type="submit" class="btn btn-primary" id="taskSubmitBtn">创建任务</button>
       </footer>
     </form>
+  </dialog>
+
+  <!-- 处理重复任务 -->
+  <dialog id="repeatDeleteDialog" class="modal modal-narrow" aria-labelledby="repeatDeleteTitle">
+    <div class="modal-form">
+      <header class="modal-head">
+        <div>
+          <p class="modal-eyebrow">重复任务</p>
+          <h2 id="repeatDeleteTitle">如何处理本次任务？</h2>
+        </div>
+        <button type="button" class="icon-btn" id="repeatDeleteClose" aria-label="关闭对话框">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <p class="confirm-text" id="repeatDeleteMessage"></p>
+      <div class="repeat-delete-actions">
+        <button type="button" class="btn btn-secondary" id="repeatSkipBtn">跳过本次</button>
+        <button type="button" class="btn btn-danger" id="repeatEndBtn">删除本次并结束重复</button>
+        <button type="button" class="btn btn-ghost" id="repeatCancelBtn">取消</button>
+      </div>
+    </div>
   </dialog>
 
   <!-- 新建 / 编辑项目 -->
@@ -283,6 +572,189 @@
     </form>
   </dialog>
 
+  <!-- 保存 / 重命名视图 -->
+  <dialog id="viewNameDialog" class="modal modal-narrow" aria-labelledby="viewNameTitle">
+    <form id="viewNameForm" class="modal-form" novalidate>
+      <header class="modal-head">
+        <div>
+          <p class="modal-eyebrow">自定义视图</p>
+          <h2 id="viewNameTitle">保存为视图</h2>
+        </div>
+        <button type="button" class="icon-btn" id="viewNameClose" aria-label="关闭对话框">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="form-error hidden" id="viewNameError" role="alert"></div>
+      <div class="field">
+        <div class="label-row">
+          <label for="viewNameInput">视图名称 <span class="required">*</span></label>
+          <span class="counter" id="viewNameCounter">0/20</span>
+        </div>
+        <input id="viewNameInput" type="text" maxlength="20" placeholder="例如：本周重点" autocomplete="off" />
+      </div>
+      <footer class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="viewNameCancel">取消</button>
+        <button type="submit" class="btn btn-primary" id="viewNameSubmit">保存</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- 从模板新建 -->
+  <dialog id="templatePickerDialog" class="modal" aria-labelledby="templatePickerTitle">
+    <div class="modal-form">
+      <header class="modal-head">
+        <div>
+          <p class="modal-eyebrow">一键复用</p>
+          <h2 id="templatePickerTitle">从模板新建</h2>
+        </div>
+        <button type="button" class="icon-btn" id="templatePickerClose" aria-label="关闭对话框">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="field">
+        <label for="templateSearch">搜索模板</label>
+        <input id="templateSearch" type="search" placeholder="输入模板名称搜索" autocomplete="off" />
+      </div>
+      <div class="template-picker-list" id="templatePickerList"></div>
+      <footer class="modal-actions modal-actions-between">
+        <button type="button" class="btn btn-ghost" id="openTemplateManageFromPicker">管理模板</button>
+        <button type="button" class="btn btn-secondary" id="templatePickerCancel">取消</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 任务模板管理 -->
+  <dialog id="templateDialog" class="modal modal-wide" aria-labelledby="templateDialogTitle">
+    <div class="modal-form">
+      <header class="modal-head">
+        <div>
+          <p class="modal-eyebrow">固定流程</p>
+          <h2 id="templateDialogTitle">任务模板</h2>
+        </div>
+        <button type="button" class="icon-btn" id="templateDialogClose" aria-label="关闭对话框">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <div id="templateListWrap">
+        <div class="template-toolbar">
+          <p class="field-hint">把常用任务的标题、备注、项目、优先级和检查清单保存为模板，最多 20 个。</p>
+          <button type="button" class="btn btn-sm btn-primary" id="newTemplateBtn">新建模板</button>
+        </div>
+        <div class="template-list" id="templateList"></div>
+      </div>
+
+      <form id="templateForm" class="template-form hidden" novalidate>
+        <div class="form-error hidden" id="templateFormError" role="alert"></div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="templateName">模板名称 <span class="required">*</span></label>
+            <input id="templateName" type="text" maxlength="30" placeholder="例如：周报" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="templateTitle">任务标题 <span class="required">*</span></label>
+            <input id="templateTitle" type="text" maxlength="100" placeholder="默认与模板名称相同" autocomplete="off" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="templateNotes">备注</label>
+          <textarea id="templateNotes" maxlength="1000" rows="2" placeholder="补充说明（可选）"></textarea>
+        </div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="templateProject">所属项目 <span class="required">*</span></label>
+            <div class="select-wrap">
+              <select id="templateProject"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="templatePriority">优先级</label>
+            <div class="select-wrap">
+              <select id="templatePriority">
+                <option value="low">低优先级</option>
+                <option value="medium" selected>中优先级</option>
+                <option value="high">高优先级</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="field checklist-field">
+          <div class="label-row">
+            <span class="field-static-label">子任务清单</span>
+            <span class="counter" id="templateSubtaskCounter">0/30</span>
+          </div>
+          <ul class="subtask-edit-list" id="templateSubtasksList"></ul>
+          <div class="subtask-add-row">
+            <input id="templateSubtaskInput" type="text" maxlength="100" placeholder="添加子任务，按 Enter 添加" aria-label="添加模板子任务" autocomplete="off" />
+            <button type="button" class="btn btn-sm btn-secondary" id="addTemplateSubtaskBtn">添加</button>
+          </div>
+        </div>
+        <footer class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelTemplateEditBtn">取消</button>
+          <button type="submit" class="btn btn-primary" id="saveTemplateBtn">保存模板</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 数据与备份 -->
+  <dialog id="dataDialog" class="modal" aria-labelledby="dataDialogTitle">
+    <div class="modal-form">
+      <header class="modal-head">
+        <div>
+          <p class="modal-eyebrow">本地数据</p>
+          <h2 id="dataDialogTitle">数据与备份</h2>
+        </div>
+        <button type="button" class="icon-btn" id="dataDialogClose" aria-label="关闭对话框">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <section class="data-section">
+        <h3>导出</h3>
+        <p class="field-hint">导出全部数据，不受当前视图、筛选或搜索影响。文件在本地生成。</p>
+        <div class="data-button-row">
+          <button type="button" class="btn btn-secondary" id="exportJsonBtn">下载 JSON 备份</button>
+          <button type="button" class="btn btn-secondary" id="exportCsvBtn">下载任务 CSV</button>
+        </div>
+      </section>
+
+      <section class="data-section danger-zone">
+        <h3>导入恢复</h3>
+        <p class="field-hint">V1 仅支持导入本应用导出的 JSON 备份，采用「覆盖恢复」：将替换当前全部数据。导入前建议先导出当前数据。</p>
+        <div class="data-button-row">
+          <button type="button" class="btn btn-secondary" id="exportBeforeImportBtn">先导出当前数据</button>
+          <label class="btn btn-secondary file-button" for="importFileInput">选择备份文件
+            <input id="importFileInput" type="file" accept="application/json,.json" aria-label="选择备份文件" />
+          </label>
+        </div>
+        <p class="file-name" id="importFileName">尚未选择文件</p>
+        <div class="form-error hidden" id="importError" role="alert"></div>
+        <label class="inline-check import-confirm-check">
+          <input type="checkbox" id="importConfirmCheck" />
+          <span>我已知晓，恢复后将替换当前全部数据</span>
+        </label>
+        <button type="button" class="btn btn-danger" id="importBtn" disabled>开始恢复</button>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- 日历某日全部任务 -->
+  <dialog id="calendarDayDialog" class="modal modal-narrow" aria-labelledby="calendarDayTitle">
+    <div class="modal-form">
+      <header class="modal-head">
+        <div>
+          <p class="modal-eyebrow">当日安排</p>
+          <h2 id="calendarDayTitle">任务列表</h2>
+        </div>
+        <button type="button" class="icon-btn" id="calendarDayClose" aria-label="关闭对话框">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <ul class="calendar-day-list" id="calendarDayList"></ul>
+    </div>
+  </dialog>
+
   <!-- 确认对话框 -->
   <dialog id="confirmDialog" class="modal modal-narrow confirm-modal" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
     <form id="confirmForm" class="modal-form" novalidate>
@@ -301,6 +773,20 @@
       </footer>
     </form>
   </dialog>
+
+  <!-- 提醒中心 -->
+  <aside id="reminderPanel" class="popover-panel reminder-panel hidden" aria-label="提醒中心">
+    <div class="popover-head">
+      <strong>提醒中心</strong>
+      <button type="button" class="link-btn neutral" id="readAllRemindersBtn">全部已读</button>
+    </div>
+    <div class="reminder-list" id="reminderList"></div>
+    <div class="reminder-footer">
+      <p class="field-hint">浏览器通知仅在 TaskFlow 页面打开时生效；关闭浏览器后不会推送。</p>
+      <button type="button" class="btn btn-sm btn-secondary" id="enableBrowserNotifyBtn">开启浏览器通知</button>
+      <p class="notify-hint" id="notifyPermissionHint"></p>
+    </div>
+  </aside>
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 

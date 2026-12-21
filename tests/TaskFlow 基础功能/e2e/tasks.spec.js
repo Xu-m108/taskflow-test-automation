@@ -8,7 +8,7 @@ import {
   taskRow,
   projectItem,
   dateOffset,
-} from './helpers.js';
+} from '../../support/helpers.js';
 
 test.describe('任务核心流程', () => {
   test.beforeEach(async ({ request, page }) => {
@@ -131,7 +131,7 @@ test.describe('任务核心流程', () => {
     expect(data.tasks).toHaveLength(0);
   });
 
-  test('编辑与删除任务：修改字段、取消删除与确认删除', async ({ page, request }) => {
+  test('编辑与删除任务：修改字段、直接删除与 5 秒撤销', async ({ page, request }) => {
     const workId = await getProjectId(request, '工作');
     const personalId = await getProjectId(request, '个人');
     const dueDate = dateOffset(3);
@@ -184,26 +184,26 @@ test.describe('任务核心流程', () => {
     await expect(editDialog).toBeHidden();
     await expect(taskRow(page, '新标题')).toBeVisible();
 
-    // 删除：先取消
+    // 删除：不再弹确认框，直接删除并在 5 秒内提供撤销
     await taskRow(page, '新标题').getByRole('button', { name: '删除任务：新标题' }).click();
-    const confirm = page.getByRole('dialog', { name: '删除任务' });
-    await expect(confirm).toBeVisible();
-    await expect(confirm).toContainText('新标题');
-    await confirm.getByRole('button', { name: '取消' }).click();
-    await expect(confirm).toBeHidden();
-    await expect(taskRow(page, '新标题')).toBeVisible();
-
-    // 删除：再确认
-    await taskRow(page, '新标题').getByRole('button', { name: '删除任务：新标题' }).click();
-    await confirm.getByRole('button', { name: '删除', exact: true }).click();
-    await expect(confirm).toBeHidden();
+    await expect(page.getByRole('dialog', { name: '删除任务' })).toHaveCount(0);
     await expect(taskRow(page, '新标题')).toHaveCount(0);
+    await expect(page.locator('#emptyState')).toBeVisible();
+    await expect(page.locator('#emptyTitle')).toHaveText('还没有任务');
+    const undoBtn = page.locator('.toast-undo');
+    await expect(undoBtn).toBeVisible();
+    await undoBtn.click();
+    await expect(taskRow(page, '新标题')).toBeVisible();
+    await expect(page.locator('#statTotal')).toHaveText('1');
+    expect((await (await page.request.get('/api/tasks')).json()).tasks).toHaveLength(1);
+
+    // 再删除并等待撤销窗口过期，刷新后仍为空
+    await taskRow(page, '新标题').getByRole('button', { name: '删除任务：新标题' }).click();
+    await expect(taskRow(page, '新标题')).toHaveCount(0);
+    await expect(page.locator('.toast-undo')).toHaveCount(0, { timeout: 8000 });
     await expect(page.locator('#statTotal')).toHaveText('0');
     await expect(page.locator('#statActive')).toHaveText('0');
     await expect(page.locator('#emptyState')).toBeVisible();
-    await expect(page.locator('#emptyTitle')).toHaveText('还没有任务');
-
-    // 刷新后仍为空
     await reloadApp(page);
     await expect(taskRow(page, '新标题')).toHaveCount(0);
     await expect(page.locator('#statTotal')).toHaveText('0');

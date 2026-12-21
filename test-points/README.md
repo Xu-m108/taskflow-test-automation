@@ -6,7 +6,9 @@
 - 当前版本：v1.3（2026-12-18：测试点改为**会话内 Markdown 审查**，不再导出 Xmind；测试用例以 Xmind 交付）
 - 测试点总数：**68**
 - 覆盖状态：**54 已覆盖 · 4 部分覆盖 · 10 未覆盖**
-- 下游自动化：`tests/e2e/*.spec.js`（18 个 E2E）、`tests/api/api.test.js`（9 个 API）
+- 下游自动化（按需求分目录，见 [tests/README.md](../tests/README.md)）：
+  - v1 基线：`tests/TaskFlow 基础功能/e2e/*.spec.js`（18 个 E2E）、`tests/TaskFlow 基础功能/api/api.test.js`（9 个 API）
+  - v2 需求：`tests/TaskFlow 新功能需求文档/e2e/*.spec.js`（12 个 E2E，覆盖 53 条 E2E 用例）、`tests/TaskFlow 新功能需求文档/api/features.test.js`（9 个 API，覆盖 37 条 API 用例）
 
 ## 1. 目录结构
 
@@ -23,8 +25,13 @@ test-points/
 ├── 08-errors-and-protocol.md           # 异常处理与协议（TP-47 ~ TP-50）
 ├── 09-mobile-and-accessibility.md      # 移动端与可访问性（TP-51 ~ TP-54）
 ├── 10-gaps.md                          # 待补充测试点（TP-55 ~ TP-68）
-└── TEMPLATE.md                         # 新增测试点模块 / 条目的模板
+├── TEMPLATE.md                         # 新增测试点模块 / 条目的模板
+└── TaskFlow 新功能需求文档/            # 需求级测试点：按需求标题建同名文件夹
+    ├── test-points.json                # 结构化测试点（供校验与 Xmind 回链）
+    └── test-points.md                  # 该需求的测试点文档（由拆分后的用例 JSON 生成并回链）
 ```
+
+> **需求级目录约定**：每收到一个新需求，按需求标题在 `tests/<需求标题>/`、`test-points/<需求标题>/`、`test-cases/<需求标题>/` 下建同名文件夹；测试点放 `test-points/<需求标题>/`（`test-points.json` + `test-points.md`）；可执行测试与 case JSON 放 `tests/<需求标题>/`（`meta.json`、`api/cases.json` + `api/*.test.js`、`e2e/cases.json` + `e2e/*.spec.js`、`README.md`）；Xmind 产物放 `test-cases/<需求标题>/exports/`。API 与 E2E 的 case JSON 与测试文件严格分目录、分文件，不同需求不混放。详见 [tests/README.md](../tests/README.md) 与 [测试用例 Xmind 交付规范](../docs/knowledge-base/02-testing/test-case-xmind-convention.md)。
 
 ## 2. 模块索引与覆盖统计
 
@@ -50,7 +57,7 @@ test-points/
 需求 / 原型 / 接口设计 / Bug 修复
   → ① 更新 test-points/（新增或修改 TP，写清验证预期、优先级、建议层级）
   → ② 评审 Gate：产品 + 开发 + 测试确认测试点（范围、预期、缺口、层级划分）
-  → ③ 编写 / 修改用例（tests/e2e/*.spec.js 或 tests/api/api.test.js）
+  → ③ 编写 / 修改用例（tests/<需求标题>/e2e/*.spec.js 或 tests/<需求标题>/api/*.test.js；并更新同目录 cases.json）
   → ④ 回填用例目录（E2E-xx / API-xx）与测试点状态
   → ⑤ 执行测试，评审通过后合入
 ```
@@ -95,8 +102,8 @@ test-points/
 | 测试点（本目录） | `test-points/` | 上游：定义「验证什么」 |
 | 测试用例目录与追踪矩阵 | [docs/knowledge-base/02-testing/test-case-catalog.md](../docs/knowledge-base/02-testing/test-case-catalog.md) | 中游：`E2E-xx` / `API-xx` 编号与追踪（TaskFlow 已有用例） |
 | 测试用例 Xmind 交付规范 | [docs/knowledge-base/02-testing/test-case-xmind-convention.md](../docs/knowledge-base/02-testing/test-case-xmind-convention.md) | 新需求：测试点确认后生成 `.xmind` 测试用例，标注优先级 + API/E2E |
-| 可执行 E2E 用例 | `tests/e2e/*.spec.js` | 下游：浏览器端真实操作 |
-| 可执行 API 用例 | `tests/api/api.test.js` | 下游：接口契约与边界 |
+| 可执行 E2E 用例 | `tests/<需求标题>/e2e/*.spec.js`（如 `tests/TaskFlow 新功能需求文档/e2e/`） | 下游：浏览器端真实操作 |
+| 可执行 API 用例 | `tests/<需求标题>/api/*.test.js`（如 `tests/TaskFlow 新功能需求文档/api/features.test.js`） | 下游：接口契约与边界 |
 | E2E 手册 | [docs/knowledge-base/02-testing/e2e-playbook.md](../docs/knowledge-base/02-testing/e2e-playbook.md) | 写法、命令、排障、稳定性治理 |
 | 测试点模板 | [TEMPLATE.md](TEMPLATE.md) | 新增模块 / 测试点时复制 |
 

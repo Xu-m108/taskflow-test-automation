@@ -1,0 +1,20 @@
+{
+  "requirementTitle": "示例需求文档",
+  "type": "API",
+  "cases": [
+    {
+      "id": "TC-API-001",
+      "type": "API",
+      "module": "F1 示例功能",
+      "title": "示例：必填字段为空或超长时返回字段错误且不落库",
+      "priority": "P1",
+      "scene": "异常",
+      "tps": ["TP-F1-01"],
+      "detail": {
+        "interface": "POST /api/resources（建议写法，以研发接口设计为准）",
+        "request": "分别提交 title 为空、纯空格、超长 101 字；body 缺字段的请求",
+        "expected": "均返回 400 VALIDATION_ERROR；fields.title 给出对应提示；数据条数不变"
+      }
+    }
+  ]
+}

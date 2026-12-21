@@ -1,0 +1,24 @@
+{
+  "requirementTitle": "示例需求文档",
+  "requirementId": "demo-feature",
+  "xmindName": "示例需求文档-测试用例.xmind",
+  "docTitle": "示例需求文档",
+  "version": "V1.0",
+  "docDate": "2026-12-18",
+  "author": "示例作者",
+  "status": "待评审",
+  "url": "https://example.com/doc",
+  "modules": [
+    { "key": "GL", "name": "全局规则" },
+    { "key": "F1", "name": "F1 示例功能" }
+  ],
+  "sceneTags": ["正向", "异常", "边界", "体验", "兼容"],
+  "priorityRule": "全局规则、P0 功能的主路径与关键校验、既有核心回归为 P0；P0 功能的次要场景、P1 功能与性能基线为 P1；P2 功能、兼容性与可访问性为 P2",
+  "scope": "全局规则 + F1 示例功能",
+  "outOfScope": "探索方向 / 非目标（暂不排期）",
+  "assumptions": [
+    "待确认问题暂按文档建议方案作为预期基线",
+    "接口路径与字段为建议写法，以研发接口设计为准"
+  ],
+  "notes": []
+}

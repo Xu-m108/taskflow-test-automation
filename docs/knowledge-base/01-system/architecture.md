@@ -23,7 +23,7 @@ TaskFlow 是一个**单进程全栈 Web 应用**：Express 提供 REST API 与�
 └───────────────────────────────────┬──────────────────────────────────────┘
                                     │ node:sqlite（同步 API，外键开启）
 ┌───────────────────────────────────▼──────────────────────────────────────┐
-│  SQLite：projects / tasks                                                 │
+│  SQLite：projects / tasks / subtasks / reminders / saved_views / templates / undo_operations
 │  生产：data/todo.db（文件，WAL）   测试：:memory:（每次全新）               │
 └──────────────────────────────────────────────────────────────────────────┘
 
@@ -37,13 +37,14 @@ TaskFlow 是一个**单进程全栈 Web 应用**：Express 提供 REST API 与�
 | 文件 | 职责 | 关键点 |
 | --- | --- | --- |
 | `server/index.js` | 进程入口 | 读取 `PORT` / `HOST` / `DB_PATH`；创建数据目录；启动监听；SIGINT/SIGTERM 时先关服务、再关库；2 秒兜底退出 |
-| `server/db.js` | 打开数据库与初始化 | 建表、索引、外键；首次运行写入默认项目「工作 / 个人 / 学习」；文件库启用 WAL |
-| `server/app.js` | 全部 REST 路由与统一错误处理 | 校验与领域规则集中在此；`createApp` 依赖注入 `db`，便于测试使用内存库 |
-| `public/index.html` | 页面骨架与可访问性语义 | 侧边栏、顶栏、统计卡、任务面板、三个 `<dialog>`、`aria-*` 属性、`label for` |
-| `public/styles.css` | 视觉与响应式 | 桌面固定侧边栏；≤960px 抽屉式侧边栏；≤640px 紧凑布局；`prefers-reduced-motion` |
-| `public/app.js` | 前端全部逻辑 | 无框架；`api()` 统一请求；`refreshData()` 并发拉取 projects / stats / tasks；渲染函数纯 DOM 构建；事件委托 |
+| `server/db.js` | 打开数据库与初始化 | 建表、索引、外键；首次运行写入默认项目「工作 / 个人 / 学习」；文件库启用 WAL；v2 自动补齐新增字段与表 |
+| `server/domain.js` | 纯领域函数 | 日期 / 时间加减、逾期判断、提醒基准与计算、重复规则规范化、下一次重复日期、LIKE 转义 |
+| `server/app.js` | 全部 REST 路由与统一错误处理 | 校验与领域规则集中在此；`createApp` 依赖注入 `db`，便于测试使用内存库；v2 增加批量、撤销、视图、模板、提醒与导入导出 |
+| `public/index.html` | 页面骨架与可访问性语义 | 侧边栏、顶栏、统计卡、任务面板、9 个原生 `<dialog>`、提醒面板、`aria-*` 属性、`label for` |
+| `public/styles.css` | 视觉与响应式 | 桌面固定侧边栏；≤960px 抽屉式侧边栏；≤640px 紧凑布局；日历 / 批量栏 / 提醒面板样式；`prefers-reduced-motion` |
+| `public/app.js` | 前端全部逻辑 | 无框架；`api()` 统一请求；`refreshData()` 并发拉取 projects / stats / tasks；快速添加解析、日历拖拽、提醒轮询、批量与撤销、视图与模板 |
 | `playwright.config.js` | E2E 运行配置 | 真实服务、内存库、串行、Chrome、失败 trace / 截图、HTML 报告 |
-| `tests/*/e2e/*` | 30 个 E2E 用例（18 个基线 + 12 个新功能） | 见 [用例目录](../02-testing/test-case-catalog.md)、[tests/README.md](../../tests/README.md) |
+| `tests/*/e2e/*` | 30 个 E2E 用例（18 个基线 + 12 个新功能） | 见 [用例目录](../02-testing/test-case-catalog.md)、[tests/README.md](../../../tests/README.md) |
 | `tests/*/api/*.test.js` | 18 个 API 用例（9 个基线 + 9 个新功能） | 独立内存库 + 随机端口，见 [API 与领域规则](api-and-domain.md) |
 
 ## 4. 关键数据流
@@ -79,6 +80,15 @@ openApp → page.goto('/')
 - `stats` 接口受 `projectId` 影响：项目视图下的统计、进度与「清除已完成」数量都基于当前项目。
 - 任务列表的筛选与统计口径相互独立：按优先级 / 搜索筛选只影响列表，不改变统计卡（对应 E2E「按优先级筛选只影响列表，不改变统计口径」）。
 
+### 4.4 v2 增量数据流
+
+- **快速添加**：前端解析日期 / 时间 / `#项目` / 优先级 / 提醒为 chips，未知项目直接阻止提交；确认后走 `POST /api/tasks`，创建成功展示 5 秒撤销。
+- **提醒**：页面打开时每 30 秒调用 `POST /api/reminders/poll`，页面重新可见时立即检查；同一提醒只触发一次，超过 24 小时的错过提醒不再补发；稍后提醒会生成新的 `snooze` 提醒。
+- **重复任务**：`PATCH /api/tasks/:id { completed: true }` 在同一事务中生成下一期；下一期继承字段并重置子任务勾选，标记 `pristine`；取消完成时回滚尚未编辑的自动下一期。
+- **批量与撤销**：`POST /api/tasks/batch` 在事务中执行，返回 `undoToken`；前端展示 5 秒 Toast，服务端令牌保留 10 分钟。
+- **日期视图 / 日历 / 保存视图**：列表与统计共用 `dateScope` / `dueType` 口径；`GET /api/nav-counts` 提供侧边栏计数；当前保存视图 ID 写入 URL，刷新后保持。
+- **导入 / 导出**：导出为全量 JSON 或 CSV；导入采用覆盖恢复，在单事务中校验并替换，失败整体回滚。
+
 ## 5. 运行环境
 
 | 变量 | 默认值 | 说明 |
@@ -102,6 +112,7 @@ openApp → page.goto('/')
 | 前端工程化 | 原生 JS 单文件 | 拆分组件 / 引入框架时保留语义化结构与 API 封装，同步评估定位策略（见 ADR-001） |
 | 部署 | 单进程 + 本地文件库 | 需注意 SQLite 单写者与文件持久化；公网部署必须加认证、HTTPS、反向代理 |
 | 错误监控 | 仅控制台 / 统一 JSON 错误 | 接入结构化日志与错误追踪，记录 requestId |
+| 系统级提醒推送 | 依赖 TaskFlow 页面打开时轮询 | 引入 PWA / 服务端推送通道；当前是明确边界 |
 
 ## 7. 关联阅读
 
@@ -109,3 +120,5 @@ openApp → page.goto('/')
 - [ADR-003：技术栈与存储选型](../03-decisions/ADR-003-stack-and-storage.md)
 - [ADR-002：E2E 架构](../03-decisions/ADR-002-e2e-test-architecture.md)
 - [E2E 测试手册](../02-testing/e2e-playbook.md)
+- [需求摘要：TaskFlow 新功能](../../requirements/taskflow-v2.md)
+- [v2 测试验证归档](../06-archive/TaskFlow%20新功能需求文档/2026-12-21-test-verification.md)

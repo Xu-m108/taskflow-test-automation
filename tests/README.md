@@ -37,6 +37,8 @@ tests/
 | [`TaskFlow 基础功能/`](TaskFlow%20基础功能/) | `api/api.test.js`（9 个） | `e2e/{tasks,filters,projects,ui}.spec.js`（18 个） | 无（v1 基线遗留） | 保持原有回归测试，不随需求标题规范重建 |
 | [`TaskFlow 新功能需求文档/`](TaskFlow%20新功能需求文档/README.md) | `api/features.test.js`（9 个，覆盖 37 个 API 用例） | `e2e/{planning,efficiency,advanced}.spec.js`（12 个，覆盖 53 个 E2E 用例） | `api/cases.json`（37 条 API）+ `e2e/cases.json`（53 条 E2E） | v2 新功能（R1–R10）测试与 case JSON |
 
+> 最近验证：2026-12-21，全量 API 18 + E2E 30 passed；v2 归档见 [`docs/knowledge-base/06-archive/TaskFlow 新功能需求文档/2026-12-21-test-verification.md`](../docs/knowledge-base/06-archive/TaskFlow%20新功能需求文档/2026-12-21-test-verification.md)。
+
 ## Runner 配置
 
 - Playwright（`playwright.config.js`）：

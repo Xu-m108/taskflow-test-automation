@@ -1,6 +1,7 @@
 # TaskFlow 新功能需求文档 — tests 目录
 
 - 需求来源：[TaskFlow 新功能需求文档 V1.0](../../docs/requirements/taskflow-v2.md)（2026-12-18，状态：待评审）
+- 最近验证：2026-12-21，API 9 passed、E2E 12 passed（全量 18 + 30）；见 [验证归档](../../docs/knowledge-base/06-archive/TaskFlow%20新功能需求文档/2026-12-21-test-verification.md)
 - 元信息：`meta.json`
 - 测试点：`../../test-points/TaskFlow 新功能需求文档/test-points.json`、`test-points.md`（67 个）
 - Xmind 测试用例（可选）：`../../test-cases/TaskFlow 新功能需求文档/exports/TaskFlow 新功能需求文档-测试用例.xmind`

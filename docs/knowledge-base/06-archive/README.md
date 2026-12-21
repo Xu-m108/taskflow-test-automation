@@ -9,27 +9,27 @@
 ```text
 docs/knowledge-base/06-archive/
 ├── README.md                                  # 本索引
-└── <需求标题>/
-    └── YYYY-MM-DD-test-verification.md        # 一次验证一份记录（同标题与 tests/<需求标题>/ 一致）
+└── TaskFlow 新功能需求文档/
+    └── 2026-12-21-test-verification.md        # 一次验证一份记录（目录名与 tests/ 下需求目录一致）
 ```
 
-- `<需求标题>` 必须与 `tests/<需求标题>/` 目录名完全一致；
+- 归档目录名必须与 `tests/` 下的需求目录名完全一致；
 - 同一天复测：在原记录末尾追加「复测记录」小节并更新顶部结论，不新建同名文件；
-- 不同日期复测：新建 `YYYY-MM-DD-test-verification.md` 并回链上一份记录；
+- 不同日期复测：新建「验证日期-test-verification.md」并回链上一份记录；
 - 不写入账号密码、Token、Cookie、真实用户数据；失败、跳过、未执行项如实记录。
 
 ## 归档索引
 
 | 需求标题 | 最近验证日期 | 结论 | 记录 | 维护人 / Owner |
 | --- | --- | --- | --- | --- |
-| _（暂无归档记录）_ | — | — | — | — |
+| [TaskFlow 新功能需求文档](TaskFlow%20新功能需求文档/2026-12-21-test-verification.md) | 2026-12-21 | 通过（API 9 + E2E 12；全量 18 + 30） | [2026-12-21-test-verification.md](TaskFlow%20新功能需求文档/2026-12-21-test-verification.md) | TaskFlow 项目组 |
 
 ## 归档后至少同步的位置
 
 1. 本索引（新增/更新需求行）；
-2. `tests/<需求标题>/README.md`（运行结果、日期、回链本目录记录）；
+2. `tests/需求目录名/README.md`（运行结果、日期、回链本目录记录）；
 3. `tests/README.md`、根 `README.md`（测试数量/命令/结果变化时）；
-4. `test-points/<需求标题>/`、`test-cases/<需求标题>/README.md`（覆盖状态/统计/命令变化时）；
+4. `test-points/需求目录名/`、`test-cases/需求目录名/README.md`（覆盖状态/统计/命令变化时）；
 5. `docs/knowledge-base/02-testing/e2e-playbook.md`、`01-system/api-and-domain.md`、`03-decisions/`、`05-retro/lessons-learned.md`（按知识类型回写）。
 
 ## 校验
@@ -37,5 +37,5 @@ docs/knowledge-base/06-archive/
 ```bash
 # 在 todo-system 根目录
 python3 skills/test-knowledge-archive/scripts/check_archive.py \
-  --root . --title "<需求标题>" --date YYYY-MM-DD
+  --root . --title "TaskFlow 新功能需求文档" --date 2026-12-21
 ```

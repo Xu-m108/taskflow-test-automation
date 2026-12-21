@@ -4,7 +4,8 @@
 > 目标不是堆放文档，而是让团队成员在遇到问题时能快速找到：**结论是什么、为什么、怎么做、边界在哪、找谁确认**。
 
 - 种子版本：v1.0（2026-12-17）
-- 当前范围：系统设计、API 与领域规则、测试点设计、E2E 测试体系、元素定位策略、技术决策、模板、复盘
+- 当前版本：v2.0（2026-12-21，回填 v2 接口、数据模型、用例目录与验证归档）
+- 当前范围：系统设计、API 与领域规则（v1 基线 + v2 增量）、测试点设计、E2E 测试体系、元素定位策略、技术决策、模板、复盘、验证归档
 - 维护方式：Docs-as-Code，与代码同仓库、同评审、同版本
 
 ---
@@ -20,6 +21,7 @@
 | 测试点怎么设计、本项目验证了哪些点、还缺什么 | [测试点清单（独立目录）](../../test-points/README.md) | 测试、产品、研发 |
 | 新需求的测试点怎么审、测试用例 Xmind 怎么交付 | [测试用例 Xmind 交付规范](02-testing/test-case-xmind-convention.md) | 测试、产品、研发 |
 | 看现在有哪些测试用例、覆盖了什么、没覆盖什么 | [测试用例目录与追踪矩阵](02-testing/test-case-catalog.md) | 测试、产品、研发 |
+| 看最近一次验证结果、覆盖结论与知识落点 | [v2 测试验证归档](06-archive/TaskFlow%20新功能需求文档/2026-12-21-test-verification.md) | 测试、产品、研发 |
 | 看当时为什么这样选 | [决策记录 ADR](03-decisions/) | 评审人、后来者 |
 | 直接套用模板写新文档 | [模板目录](04-templates/) | 所有人 |
 | 避免重复踩坑 | [实践复盘与经验](05-retro/lessons-learned.md) | 所有人 |
@@ -40,7 +42,7 @@ docs/knowledge-base/
 │   ├── test-case-xmind-convention.md     # 测试用例 Xmind 交付规范（优先级 + API/E2E 标签）
 │   ├── e2e-playbook.md                   # E2E 写法、命令、排障、稳定性治理、CI
 │   ├── locator-strategy.md               # 定位优先级、决策树、公司项目建议、命名规范
-│   └── test-case-catalog.md              # 18 E2E + 9 API 用例目录、追踪矩阵、未覆盖项
+│   └── test-case-catalog.md              # 30 E2E + 18 API 用例目录、追踪矩阵、未覆盖项（v1 + v2）
 ├── 03-decisions/
 │   ├── ADR-001-locator-strategy.md       # 为什么语义优先；什么时候切换为 testid 契约
 │   ├── ADR-002-e2e-test-architecture.md  # 真实服务 + 内存库 + 串行 + API 重置
@@ -53,8 +55,8 @@ docs/knowledge-base/
 │   └── lessons-learned.md                # 本项目已经踩过的坑与可复用结论
 └── 06-archive/
     ├── README.md                         # 测试验证归档索引、命名与回写约定
-    └── <需求标题>/
-        └── YYYY-MM-DD-test-verification.md  # 单次验证记录（命令、结果、覆盖、缺口、知识落点）
+    └── TaskFlow 新功能需求文档/
+        └── 2026-12-21-test-verification.md  # v2 全量验证记录（9 + 12，全量 18 + 30）
 ```
 
 > **测试点已拆为独立目录**：`todo-system/test-points/`（与 `docs/` 平级），按模块分文件，不再放在知识库内。

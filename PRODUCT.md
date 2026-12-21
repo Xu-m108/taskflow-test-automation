@@ -35,14 +35,14 @@ v2.0 在 v1 的任务 / 项目 / 统计基础上，围绕「每日执行闭环�
 
 ## 工程知识库
 
-v1 的系统设计、API、E2E 测试手册、页面定位策略、ADR 与复盘仍保留在：
+系统设计、API（v1 基线 + v2 增量）、E2E 测试手册、页面定位策略、ADR、复盘与验证归档见：
 
-- **[TaskFlow 工程知识库](docs/knowledge-base/README.md)**：系统设计、API 与领域规则、E2E 手册、定位策略、ADR、模板与复盘。
-- **[测试点清单（独立目录）](test-points/README.md)**：v1 的 68 个测试点按模块拆分，作为测试设计资产保留。
+- **[TaskFlow 工程知识库](docs/knowledge-base/README.md)**：系统设计、API 与领域规则、E2E 手册、定位策略、ADR、模板、复盘与验证归档。
+- **[测试点清单（独立目录）](test-points/README.md)**：v1 的 68 个测试点 + v2 的 67 个测试点，按模块 / 需求拆分，作为测试设计资产保留。
 - **[tests 目录](tests/README.md)**：按需求标题分目录、API 与 E2E 分离；当前含 `TaskFlow 基础功能/`（基线）与 `TaskFlow 新功能需求文档/`（case JSON + 可执行测试）。
 - **[Xmind 测试用例（按需求标题分目录）](test-cases/README.md)**：每个需求在 `tests/<需求标题>/`、`test-points/<需求标题>/`、`test-cases/<需求标题>/` 下分别保存可执行测试与 case JSON、测试点、Xmind 产物；配套 Skills 为 `test-code-generator`（生成/校验 tests 内容）与 `test-case-xmind`（读取 tests JSON 生成 Xmind）。当前示例 Xmind 位于 `test-cases/TaskFlow 新功能需求文档/exports/TaskFlow 新功能需求文档-测试用例.xmind`。
 
-> 说明：`docs/knowledge-base` 与 `test-points` 记录的是 v1 的设计与测试资产；v2 的新字段、新接口与新交互口径以本 README、`server/`、`public/` 和 `tests/` 为准。例如单任务删除已由「二次确认」调整为「直接删除 + 5 秒撤销」。
+> 说明：`docs/knowledge-base` 已回填 v2 的接口、查询参数、数据模型、用例目录与验证归档（2026-12-21）；`test-points` 同时保留 v1 的 68 个与 v2 的 67 个测试点。v2 的新字段、新接口与新交互口径以本文档、`server/`、`public/` 和 `tests/` 为准。例如单任务删除已由「二次确认」调整为「直接删除 + 5 秒撤销」。
 
 ## 技术栈
 

@@ -110,6 +110,33 @@ def validate_cases_doc(
         counts[ctype] += 1
 
 
+def check_test_tags(name: str, api_tests: list[Path], e2e_tests: list[Path], warnings: list[str]) -> dict[str, int]:
+    """检查冒烟 / 回归标签：E2E 用 { tag: ... }，API 用测试名前缀。"""
+    stats = {"e2e_smoke": 0, "api_smoke": 0}
+    for path in e2e_tests:
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not re.search(r"\btest\(", line) or "=>" not in line:
+                continue
+            if "tag:" not in line:
+                warnings.append(f"{name}: E2E 用例缺少 tag（{path.name}:{line_no}）")
+                continue
+            if "@regression" not in line:
+                warnings.append(f"{name}: E2E 用例缺少 @regression（{path.name}:{line_no}）")
+            if "@smoke" in line:
+                stats["e2e_smoke"] += 1
+    for path in api_tests:
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            match = re.match(r"\s*test\('([^']+)'", line)
+            if not match:
+                continue
+            title = match.group(1)
+            if not (title.startswith("[regression]") or title.startswith("[smoke][regression]")):
+                warnings.append(f"{name}: API 用例缺少 [regression] / [smoke][regression] 前缀（{path.name}:{line_no}）")
+            if title.startswith("[smoke][regression]"):
+                stats["api_smoke"] += 1
+    return stats
+
+
 def validate_requirement(req_dir: Path, root: Path, strict_cases: bool, errors: list[str], warnings: list[str]) -> dict[str, Any] | None:
     name = req_dir.name
     api_dir, e2e_dir = req_dir / "api", req_dir / "e2e"
@@ -126,6 +153,7 @@ def validate_requirement(req_dir: Path, root: Path, strict_cases: bool, errors: 
         errors.append(f"{name}: api/ 下没有 *.test.js 测试文件")
     if not e2e_tests:
         errors.append(f"{name}: e2e/ 下没有 *.spec.js 测试文件")
+    tag_stats = check_test_tags(name, api_tests, e2e_tests, warnings)
 
     # 兼容旧布局误放：api/ 下不应有 spec，e2e/ 下不应有 test.js
     if list(api_dir.glob("*.spec.js")):
@@ -203,6 +231,7 @@ def validate_requirement(req_dir: Path, root: Path, strict_cases: bool, errors: 
         "api_cases": counts.get("API", 0),
         "e2e_cases": counts.get("E2E", 0),
         "test_points": len(tp_set) if tp_set is not None else 0,
+        "smoke": tag_stats,
     }
 
 
@@ -250,7 +279,8 @@ def main(argv: list[str] | None = None) -> int:
         cases_info = f"API cases {s['api_cases']} / E2E cases {s['e2e_cases']}" if s["has_cases"] else "无 cases.json（基线/遗留）"
         print(
             f"  - {s['name']}: API tests {len(s['api_tests'])} ({', '.join(s['api_tests'])}) | "
-            f"E2E tests {len(s['e2e_tests'])} ({', '.join(s['e2e_tests'])}) | {cases_info} | 测试点 {s['test_points']}"
+            f"E2E tests {len(s['e2e_tests'])} ({', '.join(s['e2e_tests'])}) | {cases_info} | 测试点 {s['test_points']} | "
+            f"冒烟 {s['smoke']['api_smoke']} API + {s['smoke']['e2e_smoke']} E2E"
         )
     print("[提示] 目录校验只检查结构与 JSON 契约；请继续运行 npm run test:api 与 npm run test:e2e 验证可执行测试。")
     return 0

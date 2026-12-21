@@ -15,7 +15,7 @@ test.describe('项目管理与项目视图', () => {
     await openApp(page);
   });
 
-  test('创建项目后自动切换，在项目内新建任务并编辑项目', async ({ page }) => {
+  test('创建项目后自动切换，在项目内新建任务并编辑项目', { tag: ['@smoke', '@regression'] }, async ({ page }) => {
     await page.getByRole('button', { name: '新建项目' }).click();
     const dialog = page.getByRole('dialog', { name: '新建项目' });
     await expect(dialog).toBeVisible();
@@ -87,7 +87,7 @@ test.describe('项目管理与项目视图', () => {
     expect(updated).toMatchObject({ color: '#0ea5e9', taskCount: 1, activeCount: 1 });
   });
 
-  test('在项目视图新建任务时改选其他项目，保存后自动切到目标任务所属项目', async ({ page }) => {
+  test('在项目视图新建任务时改选其他项目，保存后自动切到目标任务所属项目', { tag: '@regression' }, async ({ page }) => {
     await page.getByRole('button', { name: '查看项目：个人' }).click();
     await expect(page.getByRole('heading', { level: 1, name: '个人' })).toBeVisible();
 
@@ -112,7 +112,7 @@ test.describe('项目管理与项目视图', () => {
     await expect(page.locator('#statTotal')).toHaveText('1');
   });
 
-  test('项目名称重复或为空时给出错误提示', async ({ page, request }) => {
+  test('项目名称重复或为空时给出错误提示', { tag: '@regression' }, async ({ page, request }) => {
     const res = await request.post('/api/projects', { data: { name: '市场推广', color: '#ec4899' } });
     expect(res.status()).toBe(201);
     await reloadApp(page);
@@ -141,7 +141,7 @@ test.describe('项目管理与项目视图', () => {
     expect(projects.map((p) => p.name)).toEqual(['工作', '个人', '学习', '市场推广']);
   });
 
-  test('删除项目：先取消，再确认并级联删除项目内任务', async ({ page, request }) => {
+  test('删除项目：先取消，再确认并级联删除项目内任务', { tag: '@regression' }, async ({ page, request }) => {
     const res = await request.post('/api/projects', { data: { name: '临时项目', color: '#ec4899' } });
     const { project } = await res.json();
     await createTask(request, { title: '临时任务', projectId: project.id });
@@ -187,7 +187,7 @@ test.describe('项目管理与项目视图', () => {
     expect((await tasksRes.json()).tasks).toHaveLength(0);
   });
 
-  test('项目视图下统计独立，清除已完成只影响当前项目', async ({ page, request }) => {
+  test('项目视图下统计独立，清除已完成只影响当前项目', { tag: '@regression' }, async ({ page, request }) => {
     const workId = await getProjectId(request, '工作');
     const personalId = await getProjectId(request, '个人');
 

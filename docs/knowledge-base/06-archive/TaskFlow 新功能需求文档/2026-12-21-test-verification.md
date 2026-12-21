@@ -128,3 +128,14 @@ npm run test:e2e:report
 - 测试点：[`test-points.md`](../../../../test-points/TaskFlow%20新功能需求文档/test-points.md)
 - Xmind 说明：[`test-cases/README.md`](../../../../test-cases/TaskFlow%20新功能需求文档/README.md)
 - 相关 ADR：[ADR-001](../../03-decisions/ADR-001-locator-strategy.md)、[ADR-002](../../03-decisions/ADR-002-e2e-test-architecture.md)
+
+---
+
+### 复测记录（可选）
+
+#### 2026-12-21 冒烟 / 回归标签落地后复测
+
+- **命令**：`npm run test:smoke`、`npm run test:regression`
+- **结果**：冒烟 **13 passed**（5 API + 8 E2E，约 10.7s）；全量回归 **API 18 + E2E 30 passed**（E2E 约 44.2s）。
+- **结论更新**：标签只影响筛选，不改变测试行为；全量结果与首次验证一致，未发现新增失败。
+- **后续**：新增用例按 `@smoke` / `@regression`（API 为 `[smoke][regression]` / `[regression]` 前缀）规范执行；结构校验会提示缺失标签。

@@ -40,7 +40,8 @@ async function setup(t) {
   return { api, db };
 }
 
-test('[TC-API-001] 示例：必填字段为空或超长时返回字段错误且不落库', async (t) => {
+// 冒烟子集用 [smoke][regression] 前缀；其余用例用 [regression] 前缀。
+test('[regression][TC-API-001] 示例：必填字段为空或超长时返回字段错误且不落库', async (t) => {
   const { api } = await setup(t);
 
   const res = await api('/tasks', {

@@ -10,7 +10,7 @@ import {
 } from '../../support/helpers.js';
 
 test.describe('快速录入、自定义视图与批量撤销', () => {
-  test('快速添加：解析预览、字段落库、未知项目阻止、IME 保护与撤销', async ({ page, request }) => {
+  test('快速添加：解析预览、字段落库、未知项目阻止、IME 保护与撤销', { tag: ['@smoke', '@regression'] }, async ({ page, request }) => {
     await resetData(request);
     await openApp(page);
     const input = page.locator('#quickAddInput');
@@ -102,7 +102,7 @@ test.describe('快速录入、自定义视图与批量撤销', () => {
     await dialog.getByRole('button', { name: '取消' }).click();
   });
 
-  test('自定义筛选视图：保存、刷新保持、已修改、还原、更新、重命名与删除', async ({ page, request }) => {
+  test('自定义筛选视图：保存、刷新保持、已修改、还原、更新、重命名与删除', { tag: '@regression' }, async ({ page, request }) => {
     await resetData(request);
     const workId = await getProjectId(request, '工作');
     const personalId = await getProjectId(request, '个人');
@@ -195,7 +195,7 @@ test.describe('快速录入、自定义视图与批量撤销', () => {
     expect((await (await page.request.get('/api/tasks')).json()).tasks).toHaveLength(4);
   });
 
-  test('自定义视图空状态：提供清除筛选与编辑视图入口', async ({ page, request }) => {
+  test('自定义视图空状态：提供清除筛选与编辑视图入口', { tag: '@regression' }, async ({ page, request }) => {
     await resetData(request);
     await createTask(request, { title: '低优先级个人任务', projectId: 2, priority: 'low' });
     const res = await request.post('/api/views', {
@@ -212,7 +212,7 @@ test.describe('快速录入、自定义视图与批量撤销', () => {
     await expect(page.locator('#filterPanel')).toBeVisible();
   });
 
-  test('批量操作与撤销：选择、完成确认、全选、移动、优先级、删除与清除已完成', async ({ page, request }) => {
+  test('批量操作与撤销：选择、完成确认、全选、移动、优先级、删除与清除已完成', { tag: '@regression' }, async ({ page, request }) => {
     await resetData(request);
     const workId = await getProjectId(request, '工作');
     await createTask(request, {

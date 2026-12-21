@@ -60,7 +60,7 @@ async function setup(t) {
   return { api, createTask, db };
 }
 
-test('健康检查与默认项目', async (t) => {
+test('[smoke][regression] 健康检查与默认项目', async (t) => {
   const { api } = await setup(t);
 
   const health = await api('/health');
@@ -90,7 +90,7 @@ test('健康检查与默认项目', async (t) => {
   });
 });
 
-test('创建任务：字段校验、裁剪与默认值', async (t) => {
+test('[smoke][regression] 创建任务：字段校验、裁剪与默认值', async (t) => {
   const { api } = await setup(t);
 
   // 一次性触发所有字段错误
@@ -155,7 +155,7 @@ test('创建任务：字段校验、裁剪与默认值', async (t) => {
   assert.match(res.data.error.fields.notes, /1000/);
 });
 
-test('任务查询：筛选、项目、搜索与排序', async (t) => {
+test('[smoke][regression] 任务查询：筛选、项目、搜索与排序', async (t) => {
   const { api, createTask } = await setup(t);
 
   await createTask({
@@ -215,7 +215,7 @@ test('任务查询：筛选、项目、搜索与排序', async (t) => {
   assert.equal(res.data.error.code, 'PROJECT_NOT_FOUND');
 });
 
-test('搜索会把 LIKE 通配符当作普通字符', async (t) => {
+test('[regression] 搜索会把 LIKE 通配符当作普通字符', async (t) => {
   const { api, createTask } = await setup(t);
 
   await createTask({ title: '进度 100% 完成', projectId: 1 });
@@ -232,7 +232,7 @@ test('搜索会把 LIKE 通配符当作普通字符', async (t) => {
   assert.deepEqual(await search('\\'), ['含\\反斜杠']);
 });
 
-test('更新任务：完成状态、字段修改与错误处理', async (t) => {
+test('[regression] 更新任务：完成状态、字段修改与错误处理', async (t) => {
   const { api, createTask } = await setup(t);
   const task = await createTask({ title: '原始标题', projectId: 1, priority: 'low' });
 
@@ -287,7 +287,7 @@ test('更新任务：完成状态、字段修改与错误处理', async (t) => {
   assert.equal(res.status, 404);
 });
 
-test('删除任务与清除已完成（可按项目限定）', async (t) => {
+test('[regression] 删除任务与清除已完成（可按项目限定）', async (t) => {
   const { api, createTask } = await setup(t);
   const task1 = await createTask({ title: '任务一', projectId: 1 });
   const task2 = await createTask({ title: '任务二', projectId: 1 });
@@ -322,7 +322,7 @@ test('删除任务与清除已完成（可按项目限定）', async (t) => {
   assert.equal(res.status, 404);
 });
 
-test('项目管理：创建、重名校验、编辑与删除约束', async (t) => {
+test('[regression] 项目管理：创建、重名校验、编辑与删除约束', async (t) => {
   const { api, createTask } = await setup(t);
 
   // 创建：名称裁剪、颜色规范化为小写
@@ -398,7 +398,7 @@ test('项目管理：创建、重名校验、编辑与删除约束', async (t) =
   assert.equal(res.data.error.code, 'LAST_PROJECT');
 });
 
-test('统计：全局 / 项目维度与逾期、今日到期', async (t) => {
+test('[smoke][regression] 统计：全局 / 项目维度与逾期、今日到期', async (t) => {
   const { api, createTask } = await setup(t);
 
   await createTask({ title: '逾期未完成', projectId: 1, dueDate: localDate(-2) });
@@ -465,7 +465,7 @@ test('统计：全局 / 项目维度与逾期、今日到期', async (t) => {
   );
 });
 
-test('协议与兜底错误：非法 JSON、数组请求体、超大请求体、未知接口', async (t) => {
+test('[regression] 协议与兜底错误：非法 JSON、数组请求体、超大请求体、未知接口', async (t) => {
   const { api } = await setup(t);
 
   let res = await api('/tasks', { method: 'POST', rawBody: '{"title": ' });

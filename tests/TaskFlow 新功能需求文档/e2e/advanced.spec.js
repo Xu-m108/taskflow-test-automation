@@ -22,7 +22,7 @@ function currentLocalTime() {
 test.describe('提醒、日历、模板与数据备份', () => {
   test.use({ viewport: { width: 1280, height: 1100 } });
 
-  test('提醒中心：到点触发、未读数、全部已读与完成任务', async ({ page, request }) => {
+  test('提醒中心：到点触发、未读数、全部已读与完成任务', { tag: ['@smoke', '@regression'] }, async ({ page, request }) => {
     await resetData(request);
     const time = currentLocalTime();
     await createTask(request, {
@@ -66,7 +66,7 @@ test.describe('提醒、日历、模板与数据备份', () => {
     expect(tasks.find((t) => t.title === '马上开会').completed).toBe(true);
   });
 
-  test('日历视图：月视图、更多任务、未排期拖拽改期、勾选已完成与新建预填', async ({ page, request }) => {
+  test('日历视图：月视图、更多任务、未排期拖拽改期、勾选已完成与新建预填', { tag: '@regression' }, async ({ page, request }) => {
     await resetData(request);
     const workId = await getProjectId(request, '工作');
     const today = dateOffset(0);
@@ -176,7 +176,7 @@ test.describe('提醒、日历、模板与数据备份', () => {
     await expect(page.locator('#calProjectFilter')).toHaveValue('2');
   });
 
-  test('任务模板：创建、校验、从模板新建、最近使用、编辑与删除', async ({ page, request }) => {
+  test('任务模板：创建、校验、从模板新建、最近使用、编辑与删除', { tag: '@regression' }, async ({ page, request }) => {
     await resetData(request);
     await openApp(page);
 
@@ -270,7 +270,7 @@ test.describe('提醒、日历、模板与数据备份', () => {
     expect(templates).toHaveLength(0);
   });
 
-  test('数据与备份：下载 JSON/CSV、覆盖恢复替换现有数据、非法文件提示', async ({ page, request }) => {
+  test('数据与备份：下载 JSON/CSV、覆盖恢复替换现有数据、非法文件提示', { tag: '@regression' }, async ({ page, request }) => {
     await resetData(request);
     const workId = await getProjectId(request, '工作');
     await createTask(request, { title: '导出任务', notes: '备份内容', projectId: workId, dueDate: dateOffset(1) });
@@ -356,7 +356,7 @@ test.describe('提醒、日历、模板与数据备份', () => {
 test.describe('移动端日历', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('移动端切换日历后展示日程列表，并可新建任务', async ({ page, request }) => {
+  test('移动端切换日历后展示日程列表，并可新建任务', { tag: '@regression' }, async ({ page, request }) => {
     await resetData(request);
     const workId = await getProjectId(request, '工作');
     const today = dateOffset(0);

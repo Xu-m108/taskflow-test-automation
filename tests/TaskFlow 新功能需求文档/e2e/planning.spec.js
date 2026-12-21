@@ -10,7 +10,7 @@ import {
 } from '../../support/helpers.js';
 
 test.describe('计划视图、子任务与重复任务', () => {
-  test('智能日期视图：空状态、计数、范围与新建后自动切换', async ({ page, request }) => {
+  test('智能日期视图：空状态、计数、范围与新建后自动切换', { tag: ['@smoke', '@regression'] }, async ({ page, request }) => {
     await resetData(request);
     await openApp(page);
 
@@ -86,7 +86,7 @@ test.describe('计划视图、子任务与重复任务', () => {
     await expect(taskRow(page, '今天视图里新建的明日任务')).toBeVisible();
   });
 
-  test('子任务：创建、内联勾选、全部完成提示、父任务确认与子任务搜索', async ({ page, request }) => {
+  test('子任务：创建、内联勾选、全部完成提示、父任务确认与子任务搜索', { tag: '@regression' }, async ({ page, request }) => {
     await resetData(request);
     await openApp(page);
     await page.getByRole('button', { name: '新建任务', exact: true }).click();
@@ -160,7 +160,7 @@ test.describe('计划视图、子任务与重复任务', () => {
     ]);
   });
 
-  test('重复任务：完成生成下一期、取消完成回滚、跳过本次与结束重复', async ({ page, request }) => {
+  test('重复任务：完成生成下一期、取消完成回滚、跳过本次与结束重复', { tag: '@regression' }, async ({ page, request }) => {
     await resetData(request);
     await openApp(page);
 

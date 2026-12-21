@@ -48,7 +48,7 @@ test.describe('筛选、搜索与排序', () => {
     await openApp(page);
   });
 
-  test('按优先级筛选只影响列表，不改变统计口径', async ({ page }) => {
+  test('按优先级筛选只影响列表，不改变统计口径', { tag: '@regression' }, async ({ page }) => {
     await expect(page.locator('#resultCount')).toHaveText('共 4 个任务');
     await expect(page.locator('#statTotal')).toHaveText('4');
 
@@ -93,7 +93,7 @@ test.describe('筛选、搜索与排序', () => {
     }
   });
 
-  test('搜索匹配标题与备注，清空后恢复列表', async ({ page }) => {
+  test('搜索匹配标题与备注，清空后恢复列表', { tag: ['@smoke', '@regression'] }, async ({ page }) => {
     const search = page.getByRole('searchbox', { name: '搜索任务' });
 
     // 匹配备注
@@ -124,7 +124,7 @@ test.describe('筛选、搜索与排序', () => {
     }
   });
 
-  test('排序：按截止日期最近与按优先级最高', async ({ page }) => {
+  test('排序：按截止日期最近与按优先级最高', { tag: '@regression' }, async ({ page }) => {
     // 默认排序：未完成在前，同组内按最新创建在前；已完成沉底
     await expectTaskTitles(page, ['整理书架', '预约牙医', '写季度总结', '已归档的任务']);
 

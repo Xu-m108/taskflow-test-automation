@@ -9,7 +9,8 @@ test.describe('需求标题 — 模块名', () => {
     await openApp(page);
   });
 
-  test('[TC-E2E-001] 示例：新建任务后列表与统计更新，刷新后保留', async ({ page }) => {
+  // 关键主路径用 @smoke + @regression；非主路径只打 @regression。
+  test('[TC-E2E-001] 示例：新建任务后列表与统计更新，刷新后保留', { tag: ['@smoke', '@regression'] }, async ({ page }) => {
     await page.getByRole('button', { name: '新建任务', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '新建任务' });
     await dialog.getByLabel('任务标题').fill('示例任务');

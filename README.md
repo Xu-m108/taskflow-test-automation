@@ -45,6 +45,8 @@ npm install
 npm start                 # http://127.0.0.1:3000
 
 npm test                  # API + E2E
+npm run test:smoke        # 冒烟：5 API + 8 E2E，约 11s
+npm run test:regression   # 全量回归：18 API + 30 E2E
 npm run test:api          # 仅 API：18 条
 npm run test:e2e          # 仅 E2E：30 条（约 47s，1 worker）
 

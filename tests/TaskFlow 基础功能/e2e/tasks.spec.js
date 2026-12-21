@@ -16,7 +16,7 @@ test.describe('任务核心流程', () => {
     await openApp(page);
   });
 
-  test('首次访问展示空状态、默认项目与零统计', async ({ page }) => {
+  test('首次访问展示空状态、默认项目与零统计', { tag: ['@smoke', '@regression'] }, async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1, name: '所有任务' })).toBeVisible();
     await expect(page.locator('#emptyState')).toBeVisible();
     await expect(page.locator('#emptyTitle')).toHaveText('还没有任务');
@@ -39,7 +39,7 @@ test.describe('任务核心流程', () => {
     await expect(page.getByRole('tab', { name: '全部' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('创建任务：完整信息入库、实时统计并在刷新后保留', async ({ page }) => {
+  test('创建任务：完整信息入库、实时统计并在刷新后保留', { tag: ['@smoke', '@regression'] }, async ({ page }) => {
     const dueDate = dateOffset(1);
 
     await page.getByRole('button', { name: '新建任务', exact: true }).click();
@@ -96,7 +96,7 @@ test.describe('任务核心流程', () => {
     });
   });
 
-  test('表单校验：空标题与纯空格被拦截，Escape 可关闭对话框', async ({ page }) => {
+  test('表单校验：空标题与纯空格被拦截，Escape 可关闭对话框', { tag: '@regression' }, async ({ page }) => {
     await page.getByRole('button', { name: '新建任务', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '新建任务' });
     await expect(dialog).toBeVisible();
@@ -131,7 +131,7 @@ test.describe('任务核心流程', () => {
     expect(data.tasks).toHaveLength(0);
   });
 
-  test('编辑与删除任务：修改字段、直接删除与 5 秒撤销', async ({ page, request }) => {
+  test('编辑与删除任务：修改字段、直接删除与 5 秒撤销', { tag: '@regression' }, async ({ page, request }) => {
     const workId = await getProjectId(request, '工作');
     const personalId = await getProjectId(request, '个人');
     const dueDate = dateOffset(3);
@@ -215,7 +215,7 @@ test.describe('任务核心流程', () => {
     expect((await res.json()).tasks).toHaveLength(0);
   });
 
-  test('完成状态：勾选/取消、按状态筛选与清除已完成', async ({ page, request }) => {
+  test('完成状态：勾选/取消、按状态筛选与清除已完成', { tag: ['@smoke', '@regression'] }, async ({ page, request }) => {
     const workId = await getProjectId(request, '工作');
     await createTask(request, { title: '任务A', projectId: workId, priority: 'high' });
     await createTask(request, { title: '任务B', projectId: workId, priority: 'medium' });
@@ -301,7 +301,7 @@ test.describe('任务核心流程', () => {
     await expect(page.locator('#statCompleted')).toHaveText('0');
   });
 
-  test('在空筛选视图下新建任务：自动重置筛选并立即展示新任务', async ({ page }) => {
+  test('在空筛选视图下新建任务：自动重置筛选并立即展示新任务', { tag: '@regression' }, async ({ page }) => {
     // 1. 搜索无结果时新建：清空搜索词
     await page.getByRole('searchbox', { name: '搜索任务' }).fill('找不到');
     await expect(page.locator('#emptyTitle')).toHaveText('没有找到匹配的任务');
@@ -342,7 +342,7 @@ test.describe('任务核心流程', () => {
     }
   });
 
-  test('截止日期：今天到期 / 已逾期徽标与逾期统计随完成状态更新', async ({ page, request }) => {
+  test('截止日期：今天到期 / 已逾期徽标与逾期统计随完成状态更新', { tag: '@regression' }, async ({ page, request }) => {
     const workId = await getProjectId(request, '工作');
     await createTask(request, { title: '逾期的报告', projectId: workId, dueDate: dateOffset(-2) });
     await createTask(request, { title: '今天要交的作业', projectId: workId, dueDate: dateOffset(0) });

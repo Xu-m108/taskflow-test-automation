@@ -28,9 +28,10 @@ description: 根据需求文档、技术文档、接口文档或已确认的测�
    ```
    配套：测试点在 `test-points/<需求标题>/`（`test-points.json`、`test-points.md`）；Xmind 在 `test-cases/<需求标题>/exports/`。
 4. **测试点先在会话中审查**（默认 Gate）：先用 Markdown 表格把测试点发到会话，等用户确认后再落 JSON 与测试代码；若用户明确说“先生成测试/直接生成”，可继续，但交付时附测试点草稿与待确认项。
-5. **用例 JSON 与测试代码必须对应**：每条 case 都要有测试覆盖；测试文件中的测试名建议带用例编号前缀（如 `[TC-API-001]` / `[TC-E2E-001]`），并在 `tests/<需求标题>/README.md` 写清映射；`api/cases.json` 与 `e2e/cases.json` 的 `requirementTitle` 与 `meta.json` 一致。
-6. **遵循项目现有测试栈与约定**：先读项目 `package.json`、`playwright.config.*`、现有 `tests/`、helpers/fixtures，沿用框架、数据隔离、命名风格；不要另起一套并行框架。
-7. **必须真实运行验证**：完成后运行结构校验（`check_tests_layout.py`）与实际测试（API + E2E）；测试失败要修复到通过（或明确报告阻塞原因），不能只写不跑。
+5. **用例 JSON 与测试代码必须对应**：每条 case 都要有测试覆盖；测试名建议带用例编号前缀（如 `[TC-API-001]` / `[TC-E2E-001]`），并在 `tests/<需求标题>/README.md` 写清映射；`api/cases.json` 与 `e2e/cases.json` 的 `requirementTitle` 与 `meta.json` 一致。
+6. **必须打冒烟 / 回归标签**：新增测试默认带 `@regression`；关键主路径同时带 `@smoke`。Playwright 用 `test('...', { tag: ['@smoke', '@regression'] }, ...)` 或 `{ tag: '@regression' }`；`node:test` 无原生 tag，用测试名前缀 `[regression]` / `[smoke][regression]`。沿用项目的 `npm run test:smoke` / `npm run test:regression` 入口，不要另起一套标签体系。
+7. **遵循项目现有测试栈与约定**：先读项目 `package.json`、`playwright.config.*`、现有 `tests/`、helpers/fixtures，沿用框架、数据隔离、命名风格；不要另起一套并行框架。
+8. **必须真实运行验证**：完成后运行结构校验（`check_tests_layout.py`）与实际测试（API + E2E）；测试失败要修复到通过（或明确报告阻塞原因），不能只写不跑。
 
 ## 输入与前置确认
 

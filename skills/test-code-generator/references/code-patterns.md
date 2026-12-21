@@ -10,7 +10,9 @@ tests/<需求标题>/
 └── README.md
 ```
 
-- 测试名带用例编号前缀：`test('[TC-API-001] 重复规则创建校验', ...)`、`test('[TC-E2E-001] 新建每天重复任务...', ...)`；
+- 测试名带用例编号前缀，并打冒烟 / 回归标签：
+  - E2E：`test('[TC-E2E-001] 新建每天重复任务', { tag: ['@smoke', '@regression'] }, ...)`；非主路径用 `{ tag: '@regression' }`；
+  - API：`test('[regression][TC-API-001] 重复规则创建校验', ...)`；冒烟子集用 `test('[smoke][regression][TC-API-001] ...', ...)`；
 - 一个测试文件按模块/功能组织；一个用例可由一条测试覆盖，也可由多条测试拆分覆盖（在 README 记录映射）；
 - 不要修改 `cases.json` 的必填字段语义；可增加 `automation` 等扩展字段，或把映射放 README。
 
@@ -54,7 +56,7 @@ async function setup(t) {
   return { api, db };
 }
 
-test('[TC-API-001] 重复规则创建校验', async (t) => {
+test('[regression][TC-API-001] 重复规则创建校验', async (t) => {
   const { api } = await setup(t);
   const bad = await api('/tasks', { method: 'POST', body: { title: '每周空选', projectId: 1, recurrence: { type: 'weekly', weekdays: [] } } });
   assert.equal(bad.status, 400);
@@ -84,7 +86,7 @@ test.describe('计划视图', () => {
     await openApp(page);
   });
 
-  test('[TC-E2E-001] 智能日期视图：空状态、计数与范围', async ({ page }) => {
+  test('[TC-E2E-001] 智能日期视图：空状态、计数与范围', { tag: ['@smoke', '@regression'] }, async ({ page }) => {
     await page.locator('#navTodayBtn').click();
     await expect(page.getByRole('heading', { level: 1, name: '今天' })).toBeVisible();
     await expect(page.locator('#emptyTitle')).toHaveText('今天没有待办');

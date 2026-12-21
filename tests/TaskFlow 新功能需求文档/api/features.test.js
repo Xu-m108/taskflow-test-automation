@@ -54,7 +54,7 @@ async function setup(t) {
   return { api, createTask, db };
 }
 
-test('智能日期范围、逾期时间口径、子任务搜索与导航计数', async (t) => {
+test('[smoke][regression] 智能日期范围、逾期时间口径、子任务搜索与导航计数', async (t) => {
   const { api, createTask } = await setup(t);
 
   const old = await createTask({ title: '昨天到期', dueDate: '2026-12-17' });
@@ -108,7 +108,7 @@ test('智能日期范围、逾期时间口径、子任务搜索与导航计数',
   assert.equal(res.status, 400);
 });
 
-test('子任务：校验、完成联动、取消完成与搜索', async (t) => {
+test('[regression] 子任务：校验、完成联动、取消完成与搜索', async (t) => {
   const { api, createTask } = await setup(t);
 
   let res = await api('/tasks', {
@@ -159,7 +159,7 @@ test('子任务：校验、完成联动、取消完成与搜索', async (t) => {
   assert.deepEqual(res.data.tasks.map((x) => x.title), ['父任务']);
 });
 
-test('重复任务：每日、多选星期、月末锚点、结束日期、跳过与取消完成回滚', async (t) => {
+test('[regression] 重复任务：每日、多选星期、月末锚点、结束日期、跳过与取消完成回滚', async (t) => {
   const { api, createTask } = await setup(t);
 
   // 重复任务必须有截止日期
@@ -282,7 +282,7 @@ test('重复任务：每日、多选星期、月末锚点、结束日期、跳�
   assert.equal(res.status, 400);
 });
 
-test('提醒：排期、到点触发、去重、稍后提醒、取消与错过补发', async (t) => {
+test('[regression] 提醒：排期、到点触发、去重、稍后提醒、取消与错过补发', async (t) => {
   const { api, createTask } = await setup(t);
 
   const task = await createTask({
@@ -406,7 +406,7 @@ test('提醒：排期、到点触发、去重、稍后提醒、取消与错过�
   assert.equal(res.status, 400);
 });
 
-test('自定义筛选视图：CRUD、计数、校验与上限', async (t) => {
+test('[regression] 自定义筛选视图：CRUD、计数、校验与上限', async (t) => {
   const { api, createTask } = await setup(t);
 
   await createTask({ title: '工作高优', projectId: 1, priority: 'high', dueDate: '2026-12-19' });
@@ -478,7 +478,7 @@ test('自定义筛选视图：CRUD、计数、校验与上限', async (t) => {
   assert.match(res.data.error.message, /20/);
 });
 
-test('批量操作与撤销：移动、优先级、日期、完成生成下一期、取消完成回滚与删除', async (t) => {
+test('[regression] 批量操作与撤销：移动、优先级、日期、完成生成下一期、取消完成回滚与删除', async (t) => {
   const { api, createTask } = await setup(t);
 
   const a = await createTask({ title: 'A', projectId: 1, priority: 'low', dueDate: '2026-12-20', subtasks: [{ title: 'a1' }] });
@@ -588,7 +588,7 @@ test('批量操作与撤销：移动、优先级、日期、完成生成下一�
   assert.equal(res.data.error.code, 'UNDO_EXPIRED');
 });
 
-test('任务模板：CRUD、复用排序、校验与项目删除后的自动改挂', async (t) => {
+test('[regression] 任务模板：CRUD、复用排序、校验与项目删除后的自动改挂', async (t) => {
   const { api, createTask } = await setup(t);
 
   let res = await api('/templates', {
@@ -674,7 +674,7 @@ test('任务模板：CRUD、复用排序、校验与项目删除后的自动改�
   assert.match(res.data.error.message, /20/);
 });
 
-test('导出、CSV、覆盖恢复、校验失败不改数据与旧版本备份迁移', async (t) => {
+test('[regression] 导出、CSV、覆盖恢复、校验失败不改数据与旧版本备份迁移', async (t) => {
   const { api, createTask } = await setup(t);
 
   await createTask({
@@ -799,7 +799,7 @@ test('导出、CSV、覆盖恢复、校验失败不改数据与旧版本备份�
   assert.equal((await api('/views')).data.views.length, 0);
 });
 
-test('旧数据库文件可自动迁移新增列', async (t) => {
+test('[regression] 旧数据库文件可自动迁移新增列', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'taskflow-migrate-'));
   const file = path.join(dir, 'old.db');
   const old = new DatabaseSync(file);

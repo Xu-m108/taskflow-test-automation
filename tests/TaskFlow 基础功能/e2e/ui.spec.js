@@ -7,7 +7,7 @@ test.describe('界面健壮性与响应式布局', () => {
     await openApp(page);
   });
 
-  test('加载失败时展示错误提示，点击重试后恢复', async ({ page }) => {
+  test('加载失败时展示错误提示，点击重试后恢复', { tag: '@regression' }, async ({ page }) => {
     let failTasks = true;
 
     await page.route(/\/api\/tasks\?/, async (route) => {
@@ -47,7 +47,7 @@ test.describe('界面健壮性与响应式布局', () => {
     await expect(page.getByRole('heading', { level: 1, name: '所有任务' })).toBeVisible();
   });
 
-  test('创建任务接口失败时保留对话框并展示服务端错误', async ({ page }) => {
+  test('创建任务接口失败时保留对话框并展示服务端错误', { tag: '@regression' }, async ({ page }) => {
     await page.route('**/api/tasks', async (route) => {
       if (route.request().method() === 'POST') {
         await route.fulfill({
@@ -92,7 +92,7 @@ test.describe('移动端布局', () => {
     await openApp(page);
   });
 
-  test('侧边栏以抽屉形式打开，可切换项目并自动收起', async ({ page }) => {
+  test('侧边栏以抽屉形式打开，可切换项目并自动收起', { tag: '@regression' }, async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1, name: '所有任务' })).toBeVisible();
     await expect(page.locator('#menuBtn')).toBeVisible();
     await expect(page.locator('#sidebar')).not.toBeInViewport();

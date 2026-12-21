@@ -148,6 +148,13 @@ test.describe('某业务域', () => {
 - 动态行用 `taskRow(page, title)` / `projectItem(page, name)` 精确定位，内部用完整匹配正则 + `.filter()`。
 - 失败截图和 trace 在 `test-results/`；不要提交到仓库（已在 `.gitignore`）。
 
+### 5.5 冒烟 / 回归标签
+
+- 每个 E2E 用例至少带 `@regression`；关键主路径同时带 `@smoke`。
+- 写法：`test('...', { tag: ['@smoke', '@regression'] }, ...)`；非主路径 `{ tag: '@regression' }`。
+- 冒烟子集保持 8 条左右、稳定、约 10–15 秒；边界 / 错误 / 移动端用例放回归，不放进冒烟。
+- 运行：`npm run test:e2e:smoke`、`npm run test:e2e:regression`；全量仍用 `npm run test:e2e`。
+
 ## 6. 命令速查
 
 ```bash

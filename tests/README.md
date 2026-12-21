@@ -52,6 +52,23 @@ tests/
   - 自动覆盖所有需求目录 `api/` 下的 `*.test.js`，共 18 个用例（9 个 v1 回归 + 9 个 v2 功能）。
 - 共享 helpers：`tests/support/helpers.js`（`resetData`、`openApp`、`reloadApp`、`taskRow`、`projectItem`、`dateOffset` 等）。
 
+## 冒烟 / 回归标签
+
+- **E2E（Playwright）**：`test('...', { tag: ['@smoke', '@regression'] }, ...)`。关键主路径同时打 `@smoke` 和 `@regression`；其余用例只打 `@regression`。
+- **API（`node:test` 无原生 tag）**：测试名前缀 `[regression]`；冒烟子集用 `[smoke][regression]`。
+- 当前冒烟子集：**5 个 API + 8 个 E2E**，约 11 秒；全量回归：**18 API + 30 E2E**，约 45 秒。
+- 入口：
+
+```bash
+npm run test:smoke          # API 冒烟 + E2E 冒烟
+npm run test:regression     # 全量回归
+npm run test:api:smoke      # 仅 API 冒烟
+npm run test:e2e:smoke      # 仅 E2E 冒烟
+npm run test:e2e:regression # 仅 E2E 回归标签
+```
+
+- **新增 / 修改用例时必须打标签**：至少带 `@regression` / `[regression]`；判断为主路径时补 `@smoke` / `[smoke]`。
+
 ## 运行与校验
 
 ```bash
@@ -87,6 +104,6 @@ python3 skills/test-code-generator/scripts/check_tests_layout.py --root .
 0. 写 E2E 前需要摸清页面结构时，可用独立的 `page-scanner` Skill（`skills/page-scanner/`）扫描测试环境页面，输出 `page-scans/<范围>/{page-map.json,page-map.md,screenshots/}` 与人工 notes；扫描不替代测试点审查与测试代码编写；
 1. 按需求标题执行 `scripts/init_tests_dir.py` 初始化 `tests/<需求标题>/`、`test-points/<需求标题>/`、`test-cases/<需求标题>/exports/`；
 2. 写 `meta.json`、`test-points/test-points.json`、`api/cases.json`（仅 API）、`e2e/cases.json`（仅 E2E）；
-3. 按 `api/cases.json` 写 `api/*.test.js`、按 `e2e/cases.json` 写 `e2e/*.spec.js`（测试名建议带 `[TC-API-xxx]` / `[TC-E2E-xxx]`）；
-4. 运行 `check_tests_layout.py --strict-cases`、`npm run test:api`、`npm run test:e2e`；
+3. 按 `api/cases.json` 写 `api/*.test.js`、按 `e2e/cases.json` 写 `e2e/*.spec.js`（测试名建议带 `[TC-API-xxx]` / `[TC-E2E-xxx]`）；E2E 打 `{ tag: ['@smoke', '@regression'] }` 或 `{ tag: '@regression' }`，API 用 `[regression]` / `[smoke][regression]` 名称前缀；
+4. 运行 `check_tests_layout.py --strict-cases`、`npm run test:smoke`、`npm run test:regression`；
 5. 如需 Xmind：`test-case-xmind` Skill 使用 `--tests-dir "tests/<需求标题>"` 读取拆分 JSON 生成。

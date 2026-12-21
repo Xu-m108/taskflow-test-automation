@@ -68,6 +68,7 @@ npm run test:e2e:regression # 仅 E2E 回归标签
 ```
 
 - **新增 / 修改用例时必须打标签**：至少带 `@regression` / `[regression]`；判断为主路径时补 `@smoke` / `[smoke]`。
+- 冒烟判定标准（四问法、判定矩阵、反模式）见 [smoke-criteria.md](../skills/test-code-generator/references/smoke-criteria.md)。
 
 ## 运行与校验
 
